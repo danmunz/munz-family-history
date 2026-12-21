@@ -3,501 +3,262 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Munz family history</title>
-<meta name="description" content="A family history website prototype: a branching pedigree chart of four family lines that lights up a branch on hover, an explorable family tree where you click any person to move up to their parents or down to their children, and a long illustrated chapter telling one family line's migration story with a map, a two-lane timeline of family and world events, and confidence labels on every claim. Looks like a long-read magazine feature on a deep ink-blue map.">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<title>Family tree · Munz family history</title>
+<meta name="description" content="An explorable family tree: one person at the bottom and their ancestors stacked above, generation by generation. Tap a block to zoom into that branch, choose how many generations to show, and open any person's story.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161f);--ink:light-dark(#16181d,#e9ecf1);--soft:light-dark(#5b616d,#a3abb8);--rule:light-dark(#e3e5ea,#273140);--panel:light-dark(#f4f5f7,#17202c);--deep:#121c2b;--land:#2a3a50;--land2:#344862;--sea:#0d1622;--red:light-dark(#d23a22,#ff6a4d);--hot:#ff6a4d;--rec:light-dark(#1f6f4a,#6fd3a0);--idx:light-dark(#2457a6,#86b2ff);--prob:light-dark(#8a5a00,#f2c262);--gss:light-dark(#8a3d8f,#e4a2e8)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0f1724;--panel:#162133;--ink:#e9ecf1;--soft:#9aa4b4;--rule:#263247;--hot:#ff6a4d;
+ --munz:#ff7a5c;--wilder:#5fd0b0;--kirschner:#86b2ff;--plonchak:#f2c262;--none:#c3cad6}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Newsreader",Georgia,serif;overflow-x:clip}
-h1,h2,h3{font-family:"Newsreader",Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .4em}
-h1{font-size:clamp(34px,5.4vw,54px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:22px}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Instrument Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
 a{color:inherit}
-.ui,nav,button,.tag,.lbl,figcaption,.small,table{font-family:"Instrument Sans",system-ui,sans-serif}
-.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.read{max-width:680px}
-nav{position:sticky;top:0;z-index:5;background:var(--deep);color:#e9ecf1;display:flex;gap:4px 18px;align-items:center;padding:10px max(5vw,16px);overflow-x:auto;white-space:nowrap;font-size:15px}
-nav b{font-family:"Newsreader",serif;font-size:19px;margin-right:12px}
-nav b,nav a{flex:none}
-nav a{text-decoration:none;opacity:.8;padding:8px 0}nav a:hover,nav a:focus-visible{opacity:1;text-decoration:underline}
-.proto{background:var(--hot);color:#16181d;font-size:14px;padding:8px max(5vw,16px)}
-/* hero */
-.hero{background:var(--deep);color:#e9ecf1;padding-top:clamp(20px,3vw,40px)}
-.hero p{color:#c3cad6;max-width:640px;font-size:18px}
-.hero .kick{font-family:"Instrument Sans",sans-serif;color:var(--hot);font-size:15px;margin-bottom:10px}
-#map{width:100%;height:clamp(300px,46vw,520px);display:block;margin-top:8px}
-#map text{font-family:"Instrument Sans",sans-serif}
-.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:#c3cad6;margin-top:10px}
-.legend span::before{content:"";display:inline-block;width:22px;height:0;border-top:3px solid var(--c);vertical-align:middle;margin-right:7px}
-.legend span.d::before{border-top-style:dashed}
-.big{font-size:clamp(32px,4.6vw,48px)}
-/* lineage */
-.lin{background:var(--deep);color:#e9ecf1}
-.lin h1{max-width:900px}
-.lin .lede{color:#c3cad6;max-width:660px;font-size:18px;margin:0 0 14px}
-.lines{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
-.lb{font:600 14.5px "Instrument Sans",sans-serif;background:transparent;color:#e9ecf1;border:1.5px solid var(--c);border-radius:99px;padding:8px 14px;min-height:44px;cursor:pointer}
-.lb::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:8px}
-.lb[aria-pressed=true]{background:var(--c);color:#121c2b}
-.lb:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.tw{position:relative}
-@media(min-width:1000px){.pane{position:absolute!important;left:14px;bottom:14px;width:300px;z-index:2;max-height:400px;overflow:auto}}
-@media(max-width:999px){.pane{position:static!important;margin-top:14px}}
-.tscroll{overflow-x:auto;border-radius:6px;background:#0d1622}
-#lt{display:block}
-#lt text{font-family:"Instrument Sans",sans-serif}
-#lt .lk{fill:none;stroke-width:2;transition:opacity .2s,stroke-width .2s}
-#lt .nd{cursor:pointer}
-#lt .nd circle{transition:r .2s}
-#lt.on .lk,#lt.on .nd{opacity:.18}
-#lt.on .lk.hi,#lt.on .nd.hi{opacity:1}
-#lt.on .lk.hi{stroke-width:3.5}
-#lt .nd.sel circle{stroke:#fff;stroke-width:2.5}
-.pane{background:#1a2638;border-radius:6px;padding:16px 18px;font-family:"Instrument Sans",sans-serif;font-size:15px;position:sticky;top:64px}
-.pane h3{font-family:"Newsreader",serif;font-size:24px;margin:0 0 4px}
-.pane .ln{font-size:13.5px;font-weight:600;margin-bottom:10px}
-.pane dl{margin:0 0 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px}.pane dt{color:#9aa4b4}.pane dd{margin:0}
-.pane a,.pane button.lnk{display:block;color:var(--hot);font:600 15px "Instrument Sans",sans-serif;background:none;border:0;padding:8px 0;text-align:left;cursor:pointer;text-decoration:underline}
-.pane p{color:#c3cad6;margin:0 0 8px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:22px}
-.lc{border-top:4px solid var(--c);background:#1a2638;border-radius:0 0 6px 6px;padding:14px 16px;font-family:"Instrument Sans",sans-serif;font-size:15px;color:#c3cad6}
-.lc h3{font-family:"Newsreader",serif;color:#fff;font-size:22px;margin-bottom:4px}
-.lc .rt{color:#fff;font-weight:600;margin-bottom:6px}
-.lc a{color:var(--c);font-weight:600}
-.lc .soon{color:#8793a5}
-/* tags */
-.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:1px 7px;border-radius:99px;border:1.5px solid currentColor;vertical-align:2px;margin:0 2px;line-height:1.5;white-space:nowrap}
-.t-rec{color:var(--rec)}.t-idx{color:var(--idx)}.t-prob{color:var(--prob)}.t-gss{color:var(--gss)}.t-ctx{color:var(--soft)}
-.key{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--soft);align-items:center}
-/* chapter */
-.chapter{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
-.chapter section{margin-bottom:44px}
-.when{font-family:"Instrument Sans",sans-serif;font-size:15px;color:var(--red);font-weight:600;margin-bottom:4px}
-aside.ctx{background:var(--panel);border-radius:6px;padding:16px 18px;font-size:15.5px;line-height:1.5;margin:18px 0}
-aside.ctx .lbl{font-size:13px;color:var(--soft);font-weight:600;display:block;margin-bottom:4px}
-.mapcol{position:sticky;top:56px;height:calc(100vh - 76px);display:flex;flex-direction:column;gap:8px}
-#smap{flex:1;border-radius:8px;overflow:hidden;background:#0d1622}
-.mcap{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
-.mcap b{color:var(--ink)}
-.mcap span::before{content:"";display:inline-block;width:18px;border-top:3px solid var(--c);vertical-align:middle;margin-right:6px}
-.mcap span.d::before{border-top-style:dashed}
-.chapter{grid-template-columns:minmax(0,600px) minmax(0,1fr)!important}
-.chapter section{min-height:70vh}
-@media(max-width:900px){.chapter{grid-template-columns:minmax(0,1fr)!important}.mapcol{order:-1;top:48px;height:44vh;z-index:3;background:var(--bg);padding-bottom:6px}.chapter section{min-height:0}}
-figure.ph{margin:20px 0}
-figure.ph img{width:100%;border-radius:6px;display:block}
-figure.ph figcaption{font-size:13.5px;color:var(--soft);margin-top:6px;line-height:1.4}
-.mk{font:600 13px "Instrument Sans",sans-serif;color:#fff;background:#121c2bee;border:1.5px solid #b07510;border-radius:99px;padding:3px 9px;white-space:nowrap;pointer-events:none}
-.mk.big{font-size:15px;background:#c2321c;border-color:#fff}
-.maplibregl-ctrl-attrib{font-size:11px}
-.mk small{font-weight:400;font-size:13px}
-.stepn{font-style:normal;margin-left:auto;font-size:13px}
-.chapter section{min-height:0!important;margin-bottom:56px}
-blockquote{margin:16px 0;padding-left:16px;border-left:3px solid var(--red);font-style:italic}
-/* people strip */
-#strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
-.gen{display:flex;flex-wrap:wrap;gap:8px;align-content:start}
-.gen .lbl{width:100%;font-size:13px;color:var(--soft)}
-.pc{font:inherit;font-family:"Instrument Sans",sans-serif;text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--rule);border-radius:6px;padding:8px 10px;min-height:44px;cursor:pointer;font-size:14.5px;line-height:1.3}
-.pc small{display:block;color:var(--soft);font-size:13px}
-.pc:hover,.pc:focus-visible{border-color:var(--red);outline:none}
-.pc.dan{border-color:var(--red)}
-/* timeline */
-.tl{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr);gap:0 18px;font-size:15.5px;line-height:1.45}
-.tl .hd{font-family:"Instrument Sans",sans-serif;font-weight:600;font-size:14px;color:var(--soft);padding-bottom:8px;border-bottom:2px solid var(--ink)}
-.tl .y{font-family:"Instrument Sans",sans-serif;font-weight:600;color:var(--red);padding:10px 0;border-bottom:1px solid var(--rule)}
-.tl .c{padding:10px 0;border-bottom:1px solid var(--rule)}
-.tl .w{color:var(--soft)}
-@media(max-width:600px){.tl{grid-template-columns:48px minmax(0,1fr);}.tl .hd.w{display:none}.tl .c.w{grid-column:2;padding-top:0;font-size:14.5px}.tl .c.w:not(:empty)::before{content:"World: ";font-weight:600}.tl .c.f{border-bottom:0}.tl .y.dup{border-bottom:1px solid var(--rule)}}
-/* explorer */
-#tree{background:var(--panel)}
-.ex{display:grid;gap:14px;justify-items:center;text-align:center}
-.row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.row .lbl{width:100%;font-size:13px;color:var(--soft)}
-.focus{background:var(--deep);color:#e9ecf1;border-radius:8px;padding:18px 22px;max-width:520px;width:100%;text-align:left}
-.focus h3{margin:0 0 6px;font-size:26px}
-.focus dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-family:"Instrument Sans",sans-serif;font-size:15px}
-.focus dt{color:#9aa4b4}.focus dd{margin:0}
-.focus .note{font-family:"Instrument Sans",sans-serif;font-size:14px;color:#ffb3a3;margin-top:10px}
-.focus a{color:var(--hot)}
-.arrow{color:var(--soft);font-size:20px;line-height:1}
-.searchrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:18px}
-#q{font:16px "Instrument Sans",sans-serif;padding:10px 12px;border:1.5px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:min(360px,100%);min-height:44px}
-#q:focus-visible{outline:2px solid var(--red)}
-#hits{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
-.btn{font:600 15px "Instrument Sans",sans-serif;background:transparent;color:var(--ink);border:1.5px solid var(--ink);border-radius:6px;padding:9px 14px;min-height:44px;cursor:pointer}
-.btn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-/* open questions + how */
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 40px}
-.q{border-top:2px solid var(--ink);padding-top:10px}
-.q h3{font-size:19px;margin-bottom:4px}.q p{margin:0;font-size:16px;color:var(--soft)}
-.how{background:var(--deep);color:#e9ecf1}
-.how p,.how li{color:#c3cad6}
-.how ol{padding-left:20px}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin-top:18px}
-.steps div{border-top:3px solid var(--hot);padding-top:10px;font-family:"Instrument Sans",sans-serif;font-size:15px}
-.steps b{display:block;color:#fff;font-size:16px;margin-bottom:4px}
-@media (prefers-reduced-motion:no-preference){.route{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 2.4s ease-out forwards}.route.d{animation:none;stroke-dasharray:5 6;stroke-dashoffset:0}@keyframes draw{to{stroke-dashoffset:0}}}
+button{font:inherit;color:inherit}
+nav{display:flex;gap:4px 18px;align-items:center;padding:10px max(3vw,16px);overflow-x:auto;white-space:nowrap;font-size:15px;border-bottom:1px solid var(--rule);flex:none}
+nav b{font:600 19px "Newsreader",Georgia,serif;margin-right:12px;flex:none}
+nav a{text-decoration:none;opacity:.75;padding:8px 0;flex:none}nav a[aria-current]{opacity:1;border-bottom:2px solid var(--hot)}nav a:hover{opacity:1}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px max(3vw,16px);border-bottom:1px solid var(--rule);flex:none}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font-size:15px;flex:1 1 100%}
+.crumbs button{background:none;border:0;padding:6px 6px;border-radius:6px;cursor:pointer;color:var(--soft);min-height:36px}
+.crumbs button:hover,.crumbs button:focus-visible{background:var(--panel);color:var(--ink);outline:none}
+.crumbs button[aria-current]{color:var(--ink);font-weight:600}
+.crumbs span{color:#55607a}
+.seg{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft)}
+.seg div{display:flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;min-width:40px;min-height:40px;cursor:pointer;font-weight:600}
+.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:2px solid var(--hot);outline-offset:-2px}
+.lines{display:flex;gap:6px;flex-wrap:wrap}
+.lb{background:none;border:1.5px solid var(--c);border-radius:99px;padding:6px 12px;min-height:40px;cursor:pointer;font-size:14px;font-weight:600}
+.lb::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px}
+.lb:hover,.lb:focus-visible{background:color-mix(in srgb,var(--c) 22%,transparent);outline:none}
+.find{position:relative}
+#q{font:16px "Instrument Sans",sans-serif;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:9px 12px;width:210px;min-height:40px}
+#q:focus-visible{outline:2px solid var(--hot)}
+#hits{position:absolute;top:44px;right:0;width:280px;max-height:320px;overflow:auto;background:var(--panel);border:1px solid var(--rule);border-radius:8px;z-index:20;display:none}
+#hits button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 12px;cursor:pointer}
+#hits button:hover,#hits button:focus-visible{background:#22314a;outline:none}
+#hits small{color:var(--soft);display:block}
+main{flex:1;display:flex;min-height:0;width:100%;overflow:hidden}
+#stage{flex:1;position:relative;overflow:hidden;touch-action:pan-y}
+#rows{position:absolute;inset:0;pointer-events:none}
+.era{position:absolute;left:0;width:var(--gut);padding:0 8px 0 max(2vw,12px);font-size:12.5px;line-height:1.3;color:#7b869a;display:flex;flex-direction:column;justify-content:center;border-top:1px dashed #1f2a3d}
+.era b{color:var(--soft);font-weight:600;font-size:13px}
+.blk{position:absolute;border-radius:8px;background:color-mix(in srgb,var(--c) 16%,#121b2a);border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);border-left:5px solid var(--c);padding:8px 10px;text-align:left;cursor:pointer;overflow:hidden;
+ transition:left .55s cubic-bezier(.2,.7,.2,1),top .55s cubic-bezier(.2,.7,.2,1),width .55s cubic-bezier(.2,.7,.2,1),height .55s cubic-bezier(.2,.7,.2,1),opacity .35s,background .2s,transform .2s;display:flex;flex-direction:column;gap:2px}
+.blk:hover,.blk:focus-visible{background:color-mix(in srgb,var(--c) 30%,#121b2a);outline:none;transform:translateY(-2px)}
+.blk:focus-visible{box-shadow:0 0 0 2px #fff}
+.blk .n{font-weight:600;font-size:15px;line-height:1.2}
+.blk .y{font-size:13px;color:var(--soft)}
+.blk .p{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk .more{margin-top:auto;font-size:12.5px;color:var(--c);font-weight:600}
+.blk.focus{border-width:2px;border-left-width:6px}
+.blk.focus .n{font:600 clamp(20px,2.4vw,28px)/1.1 "Newsreader",Georgia,serif}
+.blk.ghost{--c:#55607a;background:transparent;border:1.5px dashed #3a465c;color:#7b869a;cursor:default}
+.blk.ghost:hover{transform:none;background:transparent}
+.blk.narrow{padding:8px 4px;align-items:center}
+.blk.narrow .n{writing-mode:vertical-rl;transform:rotate(180deg);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%}
+.blk.narrow .y,.blk.narrow .p,.blk.narrow .more{display:none}
+.blk.dim{opacity:.35}
+.blk.out{opacity:0;pointer-events:none}
+.blk .ch{display:inline-block;font-size:12px;font-weight:600;color:#121b2a;background:var(--c);border-radius:99px;padding:0 7px;margin-left:6px;vertical-align:2px}
+.hint{position:absolute;right:max(3vw,16px);bottom:10px;font-size:13px;color:#6d788c;pointer-events:none}
+aside#drawer{width:380px;flex:none;border-left:1px solid var(--rule);background:var(--panel);overflow:auto;padding:20px 22px;transition:margin .35s}
+aside#drawer[hidden]{display:block;margin-right:-380px}
+#drawer h2{font:600 30px/1.1 "Newsreader",Georgia,serif;margin:0 0 4px}
+#drawer .rel{font-weight:600;color:var(--c);margin-bottom:14px}
+#drawer dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 14px;font-size:15px}
+#drawer dt{color:var(--soft)}#drawer dd{margin:0}
+#drawer h3{font-size:13px;color:var(--soft);font-weight:600;margin:18px 0 6px}
+#drawer .note{font-size:14px;color:#ffb3a3;background:#2a1f26;border-radius:6px;padding:8px 10px;margin-bottom:12px}
+#drawer .chap{display:block;background:var(--c);color:#121b2a;font-weight:600;text-decoration:none;border-radius:8px;padding:12px 14px;margin:10px 0}
+#drawer .fam{display:flex;flex-wrap:wrap;gap:6px}
+#drawer .fam button{background:#1d2a40;border:1px solid var(--rule);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px;text-align:left;min-height:40px}
+#drawer .fam button small{display:block;color:var(--soft);font-size:12px}
+#drawer .fam button:hover,#drawer .fam button:focus-visible{border-color:var(--hot);outline:none}
+#drawer .x{float:right;background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:var(--soft);min-width:44px;min-height:44px;margin:-10px -12px 0 0}
+#drawer .act{background:none;border:1.5px solid var(--ink);border-radius:8px;padding:9px 12px;cursor:pointer;font-weight:600;min-height:44px;margin-top:6px}
+@media(max-width:760px){
+ main{position:relative}
+ aside#drawer{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:58%;border-left:0;border-top:1px solid var(--rule);border-radius:14px 14px 0 0;z-index:10;box-shadow:0 -8px 30px #0008}
+ aside#drawer[hidden]{display:none;margin:0}
+ #q{width:100%}.find{flex:1}.hint{display:none}
+ .lines{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px}.lb{flex:none}
+ .bar{gap:8px}
+}
+@media(prefers-reduced-motion:reduce){.blk{transition:opacity .2s}}
 </style>
 </head>
 <body>
-<nav class="ui" aria-label="Sections"><b>The Munz family</b><a href="#lineage">Lineage</a><a href="#plonchak">Plonchak chapter</a><a href="#timeline">Timeline</a><a href="#people">People</a><a href="#tree">Relatives</a><a href="#open">Still looking</a><a href="#how">How this works</a></nav>
-<div class="proto ui">Draft, 21 Dec 2026: one chapter of four so far. The Munz, Wilder and Kirschner/Prince chapters are coming.</div>
-
-<section class="lin band" id="lineage">
- <div class="wrap">
-  <h1>The Munz family tree</h1>
-  <p class="lede">Dan's four grandparents came from four family lines, traced back up to eight generations. Hover over or tap anyone to light up their branch; tap a line to see all of it.</p>
-  <div class="lines" id="lines"></div>
-  <div class="tw">
-   <div class="tscroll"><svg id="lt" role="img" aria-label="Pedigree chart of Dan's ancestors, branching from Dan on the left back through four family lines"></svg></div>
-   <aside class="pane" id="pane" aria-live="polite"></aside>
-  </div>
-  <div class="cards" id="cards"></div>
- </div>
-</section>
-
-<header class="hero band" id="plonchak" style="border-top:1px solid #273140">
- <div class="wrap">
-  <div class="kick">Chapter · Dan's mother's mother's family</div>
-  <h2 class="big">The Plonchak line: from Różan to New York via Omsk and Minsk, 1907–1928</h2>
-  <p>Twenty-one years separate Mendel Plonchak's sailing in 1907 from the day his son Harry's family stepped off the <i>Scythia</i> in 1928. In between, the First World War took the family about 3,000 km east to Omsk in Siberia, where Rose Ann (Dan's Nana) was born in 1920.</p>
- </div>
-</header>
-
-<div class="band">
- <div class="wrap chapter">
-  <article>
-   <div class="key ui" data-stop="all" style="margin-bottom:28px;min-height:40vh;align-content:start"><span>How sure we are:</span><span class="tag t-rec">Record</span> read on the original <span class="tag t-idx">Index</span> from an index entry <span class="tag t-prob">Likely</span> strong but unproven <span class="tag t-gss">Guess</span> a reasoned inference <span class="tag t-ctx">History</span> what was happening around them</div>
-
-   <section id="s-origins">
-    <div class="when">Before 1907</div>
-    <h2 data-stop="rozan">Origins in Różan</h2>
-    <p>Różan sits on the Narew River about 55 km southwest of Łomża. In the years the Plonchaks lived there it was part of the Russian Empire, in Maków district of Łomża province, and much of the town was Jewish. The family called themselves Ruzaner: when Mendel died in New York he was buried in the plot of the Różan landsmanshaft at Mount Judah Cemetery. <span class="tag t-rec">Record</span></p>
-    <p>Mendel's parents were Hersh (Harry) Plonchak and Sarah Gittel. <span class="tag t-idx">Index</span> Mendel was born on 2 September 1868 and married Hinda-Lea, born 1 October 1878; their sons were Hersh (Harry), Yankel (Jake) and Chaim-David (Herman). <span class="tag t-rec">Record</span> Mendel's older brother Israel was a watchmaker. <span class="tag t-prob">Likely</span></p>
-   <figure class="ph"><img src="https://upload.wikimedia.org/wikipedia/commons/8/80/Wej%C5%9Bcie_2_pp_LP_do_R%C3%B3%C5%BCan%2C_1916.jpg" alt="Soldiers marching into Różan along a street of low houses, 1916" loading="lazy"><figcaption>Różan in November 1916, as a regiment of the Polish Legions marched in, a year after the fighting. Unknown photographer, public domain, via Wikimedia Commons. <a href="https://commons.wikimedia.org/wiki/File:Wej%C5%9Bcie_2_pp_LP_do_R%C3%B3%C5%BCan,_1916.jpg">Source</a>.</figcaption></figure>
-   </section>
-
-   <section id="s-mendel">
-    <div class="when">1907–1908</div>
-    <h2 data-stop="mendel-route">Mendel emigrates to New York</h2>
-<figure class="ph"><img src="https://upload.wikimedia.org/wikipedia/commons/5/50/USS_Kaiserin_Auguste_Victoria.jpg" alt="The ocean liner Kaiserin Auguste Victoria" loading="lazy"><figcaption>The <i>Kaiserin Auguste Victoria</i>, the Hamburg-America liner Mendel sailed on in 1907, pictured in 1919 when the US Navy used her as a troop transport. Public domain, via Wikimedia Commons. <a href="https://commons.wikimedia.org/wiki/File:USS_Kaiserin_Auguste_Victoria.jpg">Source</a>.</figcaption></figure>
-    <p>In November 1907 Mendel sailed from Hamburg on the <i>Kaiserin Auguste Victoria</i> and landed in New York on the 8th. He left Hinda and the three boys behind, the usual pattern: the man went ahead, earned, and sent for the family. <span class="tag t-rec">Record</span> His brother Israel followed in July 1908, leaving his wife Frume "in Rusan" and heading for "brother Mendel Plonczak". <span class="tag t-rec">Record</span></p>
-    <aside class="ctx"><span class="lbl">History</span>Between 1881 and 1914 about two million Jews left Eastern Europe, most of them for the United States. The pogroms of 1903–06 and the failed revolution of 1905 drove a new surge just before Mendel left.</aside>
-    <p data-stop="suffolk">Mendel peddled in Brooklyn and later lived on Suffolk Street and Monroe Street on the Lower East Side. Hinda would not join him for sixteen years.</p>
-   </section>
-
-   <section id="s-war">
-    <div class="when">1915</div>
-    <h2 data-stop="war-route">The war takes the family east to Omsk</h2>
-<figure class="ph"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Eerste_Wereldoorlog_het_totaal_door_de_Duitsers_verwoeste_dorp_R%C3%B3zan_in_Polen%2C_SFA022802277.jpg/1280px-Eerste_Wereldoorlog_het_totaal_door_de_Duitsers_verwoeste_dorp_R%C3%B3zan_in_Polen%2C_SFA022802277.jpg" alt="Ruined buildings in Różan in 1915" loading="lazy"><figcaption>Różan after the 1915 fighting. The original caption says correspondents following the German advance "found there only ruins and children". Photo by Robert Sennecke, 1915, public domain, via Wikimedia Commons. <a href="https://commons.wikimedia.org/wiki/File:Eerste_Wereldoorlog_het_totaal_door_de_Duitsers_verwoeste_dorp_R%C3%B3zan_in_Polen,_SFA022802277.jpg">Source</a>.</figcaption></figure>
-    <p>Nobody in the family wrote down how they reached Siberia. What the records show is that by 1918 Harry was in <b>Omsk</b>, 3,000 km east of Różan, and that his first three children were born there. <span class="tag t-rec">Record</span></p>
-    <aside class="ctx"><span class="lbl">History</span>In July 1915 the German army's Narew offensive broke through the Russian line on the Narew, with heavy fighting at Różan itself. As the Russian army retreated, its commanders expelled Jews from the front zone and swept millions of civilian refugees east into the Russian interior. Some were carried as far as Siberia.</aside>
-    <p>That retreat is the most likely reason the Plonchaks ended up in Omsk. <span class="tag t-gss">Guess</span> It would explain why a family from a small town in Poland turns up in the records of a Siberian city, and why so many of them were there together: Hinda, Harry, Herman, and Harry's future wife Bella.</p>
-   </section>
-
-   <section id="s-omsk">
-    <div class="when">1918–1923</div>
-    <h2 data-stop="omsk">Three children born in Omsk</h2>
-    <p>Harry married Bella Denda before July 1918. <span class="tag t-prob">Likely</span> Their son Samuel was born in Omsk in July 1918, Rose Ann on 1 April 1920 and Zelik (later Alexander) on 10 April 1922. <span class="tag t-rec">Record</span> Later papers give Minsk as Rose Ann's birthplace, but the 1928 ship's list, the only record made at the time, says Omsk for all three. <span class="tag t-prob">Likely</span></p>
-    <aside class="ctx"><span class="lbl">History</span>From November 1918 Omsk was the capital of Admiral Kolchak's White government; the Red Army took the city in November 1919. Rose Ann was born five months later, into the civil war's aftermath, typhus and hunger. The Treaty of Riga (1921) then let refugees from Polish lands apply to go home.</aside>
-    <p data-stop="hinda-route">The family began to leave in stages. Jake sailed from Danzig and reached New York in July 1921. <span class="tag t-rec">Record</span> In July 1923 Hinda and Herman left Omsk and landed at Ellis Island on the <i>Laconia</i>, going to "husband Mendel". The relative they named as left behind was "son Girsh", Harry. <span class="tag t-idx">Index</span></p>
-   </section>
-
-   <section id="s-minsk">
-    <div class="when">1923–1928</div>
-    <h2 data-stop="minsk">Minsk, visas in Riga, and the crossing</h2>
-    <p>Harry, Bella and the children did not follow straight away. By 1927 they were in <b>Minsk</b>, where their daughter Gertrude was born that December. <span class="tag t-idx">Index</span> Bella's mother, Toba Dende, lived in Minsk, which is the likeliest reason they settled there. <span class="tag t-rec">Record</span></p>
-    <aside class="ctx" data-stop="riga"><span class="lbl">History</span>The United States did not recognise the Soviet Union until 1933, so it had no consulate there. Soviet residents who wanted American visas had to get them at the US consulate in Riga, Latvia. The 1924 Immigration Act also set small quotas by country of birth, which made the wait long.</aside>
-    <p data-stop="harry-route">On 8 July 1928 the consulate in Riga issued visas 495–500 to Guirch, Beila, Solomon, Rosa, Zelik and Sarra Plontchak. Mendel paid their passage. They sailed from Liverpool on the Cunard liner <i>Scythia</i> and reached New York on 14 August 1928, headed for a family friend, Morris Chester, in Ferndale in the Catskills. <span class="tag t-rec">Record</span> Rose Ann was eight.</p>
-   </section>
-
-   <section id="s-bronx">
-    <div class="when">1928 onward</div>
-    <h2 data-stop="beck">Settling in the Bronx</h2>
-    <p>Mendel lived three more years and died in Manhattan on 15 October 1931. <span class="tag t-idx">Index</span> Harry's family settled in the Bronx; his citizenship papers put them on Beck Street in Longwood from 1934 to 1948. <span class="tag t-rec">Record</span></p>
-    <p>Down the same street, at 582 Beck Street, Anna Prince Kirschner's mother Pearl died in 1939. <span class="tag t-rec">Record</span> Anna's son Daniel David Kirschner married Rose Ann Plonchak. They were very probably neighbours first. <span class="tag t-gss">Guess</span></p>
-    <blockquote data-stop="all">Can you help? If anyone remembers how Nana and Grandpa Dan met, or stories about Omsk or the voyage, this is the place for them.</blockquote>
-   </section>
-  </article>
-
-  <div class="mapcol" aria-label="Map that follows the chapter">
-   <div id="smap"></div>
-   <div class="mcap ui" id="mcap" aria-live="polite"></div>
-  </div>
- </div>
+<nav aria-label="Site"><b>The Munz family</b><a href="index.html" aria-current="page">Family tree</a><a href="plonchak.html">The Plonchak line</a><a href="plonchak.html#how">How this works</a></nav>
+<div class="bar">
+ <div class="crumbs" id="crumbs" aria-label="Path back to Dan"></div>
+ <div class="lines" id="lines" aria-label="Jump to a family line"></div>
+ <div class="seg" title="Generations shown at once"><span>Generations</span><div id="gens"></div></div>
+ <div class="find"><label for="q" style="position:absolute;left:-9999px">Find a person</label><input id="q" type="search" placeholder="Find a person" autocomplete="off"><div id="hits" role="listbox"></div></div>
 </div>
-
-<div class="band" id="people" style="border-top:1px solid var(--rule)">
- <div class="wrap">
-  <h2>People in this chapter</h2>
-  <p class="small ui" style="font-size:15px;color:var(--soft);margin-top:0">Tap a name to find them in the lineage tree.</p>
-  <div id="strip"></div>
- </div>
-</div>
-
-<div class="band" id="timeline" style="border-top:1px solid var(--rule)">
- <div class="wrap">
-  <h2>Timeline: family and world events</h2>
-  <div class="tl" id="tl"><div class="hd"></div><div class="hd">The Plonchaks</div><div class="hd w">Around them</div></div>
- </div>
-</div>
-
-<div class="band" id="tree">
- <div class="wrap">
-  <h2>Find any relative</h2>
-  <p class="read" style="margin-top:0">Every one of the 253 people in the tree file, including cousins, in-laws and Jennifer's family. Tap a parent to go up a generation, a child to go down. Living people are shown only as "Living".</p>
-  <div class="searchrow ui"><label for="q" class="ui" style="font-size:15px">Find someone</label><input id="q" type="search" placeholder="Name, e.g. Wilder" autocomplete="off"><button class="btn" id="home">Back to Rose Ann</button></div>
-  <div id="hits"></div>
-  <div class="ex" id="ex"></div>
- </div>
-</div>
-
-<div class="band" id="open">
- <div class="wrap">
-  <h2>What we're still looking for</h2>
-  <div class="grid2">
-   <div class="q"><h3>How did the family reach Omsk?</h3><p>No record says when or how they left Różan. A refugee registration from 1915–17 would settle it.</p></div>
-   <div class="q"><h3>Where was Bella born?</h3><p>The ship's list says "Griddrowo". It may be Goworowo, 15 km from Różan, where another Denda was born.</p></div>
-   <div class="q"><h3>Harry's citizenship papers</h3><p>His three Bronx declarations (1934, 1943, 1948) aren't online. The Bronx County Clerk or USCIS holds them, perhaps with a photograph.</p></div>
-   <div class="q"><h3>Mendel's 1907 arrival</h3><p>The <i>Kaiserin Auguste Victoria</i> list hasn't turned up yet; his name is probably misspelled in the index.</p></div>
-  </div>
- </div>
-</div>
-
-<footer class="how band" id="how">
- <div class="wrap">
-  <h2>How this site works</h2>
-  <p class="read">Nothing here is typed in by hand twice. The site is rebuilt from the research files, so when a record is found or corrected, the next version picks it up.</p>
-  <div class="steps">
-   <div><b>The tree file</b>The family tree (GEDCOM) drives the explorer and every person's facts.</div>
-   <div><b>Chapters</b>Each family line has one written chapter, kept with the research notes.</div>
-   <div><b>Records</b>Every claim carries its confidence label; scans of records can be linked from each person.</div>
-   <div><b>New version</b>After each round of research, the site is rebuilt and the same link updates.</div>
-  </div>
-  <p class="small ui" style="font-size:13px;margin-top:24px">Map: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors (modern borders). Photos: Wikimedia Commons, public domain. Historical notes are general history, not family records. Living people are not shown.</p>
- </div>
-</footer>
-
+<main>
+ <div id="stage" aria-label="Family tree"><div id="rows"></div><div class="hint">Tap a block to zoom into that branch · pinch or ctrl-scroll to zoom · arrow keys move</div></div>
+ <aside id="drawer" hidden aria-live="polite"></aside>
+</main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
-const PEOPLE={"p":{"I34175978630":{"n":"Living","l":1,"s":"M","c":["F11"],"f":["F62"]},"I34175978631":{"n":"Living","l":1,"s":"M","c":["F17"],"f":["F11"]},"I34175978632":{"n":"Isidor Irving Munz","s":"M","b":"10 May 1915","bp":"Cologne, Germany","d":"10 Aug 1956","dp":"New York, New York, USA","c":["F60"],"f":["F17"]},"I34175978779":{"n":"Living","l":1,"s":"F","c":["F14"],"f":["F11"]},"I34175978780":{"n":"Daniel David Kirschner","s":"M","b":"November 2, 1917","bp":"Manhattan, New York, New York, USA","d":"August 5, 1975","dp":"Queens County, New York, USA","c":["F50"],"f":["F14"]},"I34175978782":{"n":"Rose Ann Plonchak","s":"F","b":"1 Apr 1919","bp":"Minck, Soviet Union","d":"September 3, 2003","dp":"Queens County, New York, USA","c":["F78"],"f":["F14"]},"I34175979180":{"n":"Living","l":1,"s":"M","c":["F17"],"f":["F33"]},"I34175979226":{"n":"Living","l":1,"s":"F","c":["F14"],"f":["F79"]},"I34337852832":{"n":"Living","l":1,"s":"F","c":["F14"],"f":["F15","F16"]},"I34337852991":{"n":"Living","l":1,"s":"F","c":["F13"],"f":["F62"]},"I242142743425":{"n":"Living","l":1,"s":"M","c":["F33"],"f":["F57"]},"I242142744865":{"n":"Harry Plonchak","s":"M","b":"15 Jun 1896","bp":"Rozon, Poland","d":"Mar 1973","dp":"Bronx, Bronx, New York, United States of America","c":["F29"],"f":["F78"]},"I242142744866":{"n":"Bella Denda","s":"F","b":"15 Apr 1900","bp":"Poland","d":"27 Mar 1990","dp":"Bronx, New York City, New York, USA","c":["F54"],"f":["F78"]},"I242142745049":{"n":"Zellick Plonchak","s":"M","b":"abt 1922","bp":"Russia","d":"","dp":"","c":["F78"],"f":[]},"I242142745050":{"n":"Living","l":1,"s":"F","c":["F78"],"f":[]},"I242142745051":{"n":"Samuel Plonchak","s":"M","b":"10 Jul 1918","bp":"Russia, Soviet Union","d":"25 Jul 2002","dp":"Pompano Beach, Broward, Florida, United States of America","c":["F78"],"f":["F20"]},"I242142747247":{"n":"Hinda-Lea Rosenberg","s":"F","b":"1872","bp":"Russia","d":"24 Mar 1944","dp":"New York, United States of America","c":[],"f":["F29"]},"I242142747617":{"n":"Living","l":1,"s":"F","c":["F62"],"f":[]},"I242142749951":{"n":"Living","l":1,"s":"M","c":["F66"],"f":["F13"]},"I242142750316":{"n":"Living","l":1,"s":"F","c":["F38"],"f":["F13"]},"I242142750461":{"n":"Living","l":1,"s":"F","c":["F13"],"f":[]},"I242142751606":{"n":"Earl Glenn Ross","s":"M","b":"17 February 1913","bp":"Ontario, San Bernardino County, California, United States of America","d":"4 April 2010","dp":"Monument, El Paso County, Colorado, United States of America","c":["F26","F27"],"f":["F66"]},"I242142751776":{"n":"Violet Sandell","s":"F","b":"Oct 1920","bp":"Riverton, Fremont, Wyoming, USA","d":"2018","dp":"","c":["F36","F35"],"f":["F66"]},"I242142751915":{"n":"Living","l":1,"s":"F","c":["F1"],"f":["F38"]},"I242142752037":{"n":"Donna Leslie Cohen","s":"F","b":"11 Sep 1949","bp":"Baltimore, Maryland, USA","d":"August 18 2007","dp":"Columbine Valley, Arapahoe, Colorado, USA","c":["F38"],"f":["F73"]},"I242142752148":{"n":"Harry Cowan","s":"M","b":"5 May 1917","bp":"","d":"9 Dec 2010","dp":"Atlanta, Georgia, USA","c":[],"f":["F38"]},"I242142752348":{"n":"Living","l":1,"s":"M","c":[],"f":["F73"]},"I242142752809":{"n":"Living","l":1,"s":"F","c":["F33"],"f":["F64"]},"I242142752885":{"n":"Living","l":1,"s":"","c":[],"f":["F64"]},"I242142753428":{"n":"Living","l":1,"s":"F","c":[],"f":["F57"]},"I242142753490":{"n":"Living","l":1,"s":"F","c":[],"f":["F33"]},"I242142754621":{"n":"Living","l":1,"s":"M","c":[],"f":["F79"]},"I242142755114":{"n":"Living","l":1,"s":"M","c":[],"f":["F15"]},"I242142755866":{"n":"Living","l":1,"s":"F","c":[],"f":["F16"]},"I242142772219":{"n":"Clara Wilder","s":"F","b":"15 MAY 1922","bp":"New York, New York, USA","d":"November 2018","dp":"Queens, NY","c":["F51"],"f":["F17","F18"]},"I242142772353":{"n":"Abraham Wilder","s":"M","b":"abt 1889","bp":"Poland","d":"3 Jun 1979","dp":"New York, USA","c":["F9000004"],"f":["F51"]},"I242142772361":{"n":"Anna Wilder","s":"F","b":"5 APR 1893","bp":"Krylow, Lubelskie, Poland","d":"22 Nov 1981","dp":"New York, USA","c":["F9000003"],"f":["F30","F51"]},"I242142772386":{"n":"Max Wilder","s":"M","b":"10 OCT 1919","bp":"Russia","d":"24 Feb 2013","dp":"Floral Park, New York","c":["F51"],"f":["F43","F31"]},"I242142772387":{"n":"Dora Wilder","s":"F","b":"abt 1925","bp":"New York","d":"","dp":"","c":["F51"],"f":["F41"]},"I242142772858":{"n":"Living","l":1,"s":"F","c":["F51"],"f":["F25"]},"I242142773088":{"n":"Phillip Zimbardo","s":"M","b":"","bp":"","d":"","dp":"","c":[],"f":["F41"]},"I242142773187":{"n":"Walter Orgel","s":"M","b":"5 May 1923","bp":"USA","d":"29 August 2016","dp":"Fresh Meadows, New York","c":["F75"],"f":["F25"]},"I242142773333":{"n":"Iridore Orgel","s":"M","b":"abt 1891","bp":"Austria","d":"14 December 1976","dp":"Bronx, Bronx, New York, United States of America","c":[],"f":["F75"]},"I242142773334":{"n":"Ruth Orgel","s":"F","b":"abt 1895","bp":"USA","d":"20 April 1985","dp":"Bronx, Bronx, New York, USA","c":[],"f":["F75"]},"I242142773445":{"n":"Bertram Bertrand Orgel","s":"M","b":"abt 1920","bp":"USA","d":"21 Apr 2001","dp":"Miami, Miami-dade, Florida, United States of America","c":["F75"],"f":[]},"I242142776175":{"n":"Edith Mendelsohn","s":"F","b":"abt 1900","bp":"Maryland","d":"1989","dp":"","c":[],"f":["F1"]},"I242142776267":{"n":"Bernice Benesch","s":"F","b":"abt 1921","bp":"Maryland","d":"14 Oct 2019","dp":"Baltimore, Maryland, USA","c":["F1"],"f":["F23"]},"I242142776307":{"n":"Living","l":1,"s":"F","c":["F23"],"f":["F22"]},"I242142776352":{"n":"Living","l":1,"s":"F","c":["F23"],"f":[]},"I242142776374":{"n":"Living","l":1,"s":"M","c":["F22"],"f":[]},"I242142776476":{"n":"Living","l":1,"s":"M","c":[],"f":["F22"]},"I242142777327":{"n":"Benjamin Benesch","s":"M","b":"abt 1898","bp":"Maryland","d":"","dp":"","c":[],"f":["F1"]},"I242142777328":{"n":"W Morton Benesch","s":"M","b":"26 Sep 1923","bp":"Baltimore, Maryland, USA","d":"1992","dp":"","c":["F1"],"f":[]},"I242142778393":{"n":"H. Leonard Seidman","s":"M","b":"","bp":"","d":"October 23 2011","dp":"","c":[],"f":["F23","F84"]},"I242142778477":{"n":"Living","l":1,"s":"","c":["F84"],"f":[]},"I242142778478":{"n":"Living","l":1,"s":"","c":["F84"],"f":[]},"I242142778479":{"n":"Living","l":1,"s":"","c":["F84"],"f":[]},"I242142779331":{"n":"Lottie Ross","s":"F","b":"15 May 1893","bp":"Callahan, Colorado, USA","d":"8 April 1966","dp":"Pueblo, Pueblo County, Colorado, United States of America","c":["F45"],"f":["F27","F26"]},"I242142779361":{"n":"Living","l":1,"s":"F","c":["F66"],"f":["F9"]},"I242142779363":{"n":"Living","l":1,"s":"","c":["F66"],"f":[]},"I242142779364":{"n":"Living","l":1,"s":"F","c":["F66"],"f":["F7"]},"I242142779366":{"n":"Living","l":1,"s":"F","c":["F66"],"f":[]},"I242142779368":{"n":"Living","l":1,"s":"","c":["F66"],"f":["F6"]},"I242142779369":{"n":"Living","l":1,"s":"F","c":["F66"],"f":["F4","F3"]},"I242142779539":{"n":"John J Mc Elroy","s":"M","b":"abt 1896","bp":"Swallows, Pueblo County, Colorado, USA","d":"27 June 1959","dp":"Pueblo, Pueblo County, Colorado, USA","c":[],"f":["F26"]},"I242142779540":{"n":"Elsie G Ross","s":"F","b":"abt 1912","bp":"Colorado","d":"","dp":"","c":["F26","F27"],"f":[]},"I242142935152":{"n":"Frank Henry Sandell","s":"M","b":"26 Jul 1893","bp":"Estacado, Lubbock, Texas","d":"29 Aug 1923","dp":"Lander, Fremont, Wyoming, USA","c":["F65"],"f":["F36","F69"]},"I242142937183":{"n":"Hilario J. Manzanares","s":"M","b":"10 March 1942","bp":"","d":"2 April 1987","dp":"Laurel, Kentucky","c":[],"f":["F3"]},"I242142937676":{"n":"Living","l":1,"s":"M","c":[],"f":["F4"]},"I242142938346":{"n":"Living","l":1,"s":"M","c":[],"f":["F7"]},"I242142939826":{"n":"James Walter Brown","s":"M","b":"June 1861","bp":"North Carolina","d":"3 December 1927","dp":"Pueblo, Pueblo County, Colorado, United States of America","c":["F74"],"f":["F45"]},"I242142939827":{"n":"Mary Elizabeth Stephenson","s":"F","b":"16 April 1878","bp":"Jackson County, Kansas, United States of America","d":"25 February 1973","dp":"Pueblo, Pueblo County, Colorado, United States of America","c":["F61"],"f":["F45"]},"I242142939828":{"n":"Violet Marie Carpio","s":"","b":"8 June 1909","bp":"Lincoln County, Colorado, United States of America","d":"30 May 2007","dp":"Pueblo, Pueblo County, Colorado, United States of America","c":["F45"],"f":[]},"I242142939829":{"n":"Maggie May Brown","s":"F","b":"14 May 1900","bp":"Colorado, United States of America","d":"15 May 1972","dp":"Englewood, Arapahoe County, Colorado, United States of America","c":["F45"],"f":[]},"I242142939831":{"n":"Rosa L Brown","s":"F","b":"Jul 1885","bp":"Colorado","d":"1908","dp":"Los Angeles, Los Angeles, California, USA","c":["F45"],"f":[]},"I242142939832":{"n":"Walter Brown","s":"M","b":"abt 1907","bp":"Colorado","d":"","dp":"","c":["F45"],"f":[]},"I242142939833":{"n":"Marie V Brown","s":"F","b":"abt 1909","bp":"Colorado","d":"","dp":"","c":["F45"],"f":[]},"I242142996352":{"n":"Emil Edward Kirschner","s":"M","b":"22 Aug 1890","bp":"New York, USA","d":"","dp":"","c":["F9000014"],"f":["F50"]},"I242142996353":{"n":"Anna Prince","s":"F","b":"abt 1895","bp":"New York","d":"","dp":"","c":["F83"],"f":["F50"]},"I242142996498":{"n":"Martin Kirschner","s":"M","b":"abt 1920","bp":"New York","d":"28 May 2006","dp":"","c":["F50"],"f":["F72"]},"I242142996500":{"n":"Roslyn Kirschner","s":"F","b":"abt 1923","bp":"New York","d":"11 March 2012","dp":"","c":["F50"],"f":["F46"]},"I242142997970":{"n":"Mendel Plonchak","s":"M","b":"abt 1880","bp":"Lomza, Podlaskie, Poland","d":"15 OCT 1931","dp":"Lomza (Białystok) Poland","c":["F9000002"],"f":["F29"]},"I242142998664":{"n":"Jack Denda","s":"M","b":"","bp":"","d":"","dp":"","c":[],"f":["F54"]},"I242142998665":{"n":"Taulba Rubin","s":"F","b":"","bp":"","d":"","dp":"","c":[],"f":["F54"]},"I242142999331":{"n":"Herman David Plonchak","s":"M","b":"14 Sep 1904","bp":"Lomza Russia","d":"31 May 1979","dp":"Jamaica, Queens County, New York, United States of America","c":["F29"],"f":[]},"I242142999333":{"n":"Jake Plonchak","s":"M","b":"15 Mar 1896","bp":"Poland","d":"Jan 1978","dp":"Brooklyn, Kings, NY SSDI#  050-14-6812","c":["F29"],"f":[]},"I242143002258":{"n":"Living","l":1,"s":"M","c":[],"f":["F18"]},"I242143050355":{"n":"Daniel Joseph Ross","s":"M","b":"1886","bp":"","d":"","dp":"","c":[],"f":["F27"]},"I242143053154":{"n":"Samuel Stephenson","s":"M","b":"Feb 1834","bp":"Mercer, Ohio, United States","d":"7 October 1919","dp":"Pueblo, Pueblo County, Colorado, USA","c":["F5"],"f":["F61"]},"I242143053207":{"n":"Katherine A \"Kate\" Burr","s":"F","b":"Dec 1846","bp":"Ohio, United States","d":"9 August 1929","dp":"Pueblo, Pueblo County, Colorado, United States of America","c":["F81"],"f":["F61"]},"I242143053255":{"n":"John H Stephenson","s":"M","b":"12 Sep 1795","bp":"","d":"12 Aug 1862","dp":"","c":["F21"],"f":["F5"]},"I242143053285":{"n":"Nancy Reilly","s":"F","b":"1800","bp":"","d":"1845","dp":"Mercer, Ohio, United States","c":[],"f":["F5"]},"I242143053313":{"n":"Adolphus Agustus Burr","s":"M","b":"22 Nov 1799","bp":"of, kingboro, fulton New York, United States","d":"1857","dp":"Springfield, La Porte, Indiana, United States","c":["F24"],"f":["F81"]},"I242143053327":{"n":"Adeline Amanda GAINES","s":"F","b":"1803","bp":"Vermont, United States","d":"25 Mar 1857","dp":"Springfield, La Porte, Indiana, United States","c":[],"f":["F81"]},"I242143053368":{"n":"Ewell W Brown","s":"M","b":"1837","bp":"Southern, Patrick, Virginia, USA","d":"","dp":"","c":["F53"],"f":["F74"]},"I242143053392":{"n":"Lavina Jane Lackey","s":"F","b":"1842","bp":"Stokes Co, , North Carolina, USA","d":"","dp":"","c":["F34"],"f":["F74"]},"I242143053418":{"n":"Abram Brown","s":"M","b":"1804","bp":"Rockingham, North Carolina, United States","d":"8 Dec 1855","dp":"Russell Creek, Patrick, Virginia","c":["F85"],"f":["F53"]},"I242143053444":{"n":"Martha Miller","s":"F","b":"1811","bp":"North Carolina, United States","d":"May 1870","dp":"Holly, New Hanover, North Carolina, United States","c":[],"f":["F53"]},"I242143053461":{"n":"Rev.  Samuel Jackson Lackey","s":"M","b":"10 May 1816","bp":"Patrick Co., Virginia","d":"8 Sept 1884","dp":"Deer Trail, Arapahoe Co., Colorado","c":["F70"],"f":["F34"]},"I242143053473":{"n":"Drucilla Francis Corn","s":"F","b":"12 Oct 1812","bp":"Patrick, Virginia, USA","d":"23 Jan 1897","dp":", Stokes, North Carolina, USA","c":["F47"],"f":["F34"]},"I242143054155":{"n":"Living","l":1,"s":"M","c":[],"f":["F6"]},"I242143054192":{"n":"Living","l":1,"s":"M","c":[],"f":["F9"]},"I242143054499":{"n":"Bonta J Carnall","s":"M","b":"abt 1885","bp":"Arkansas","d":"","dp":"","c":[],"f":["F35"]},"I242143054501":{"n":"Anna Carnall II","s":"F","b":"abt 1894","bp":"Washington","d":"","dp":"","c":["F77"],"f":["F36","F35"]},"I242143054502":{"n":"Stella Anna Sandell","s":"F","b":"29 Mar 1918","bp":"Riverton, Wyoming","d":"21 Jul 1992","dp":"Albuquerque, Bernalillo, New Mexico, USA","c":["F35","F36","F69"],"f":["F40"]},"I242143054504":{"n":"Catherine L Sandell","s":"F","b":"abt 1923","bp":"Wyoming","d":"","dp":"","c":["F35","F36"],"f":[]},"I242143057742":{"n":"William Henry Sandell","s":"M","b":"February 1870","bp":"Illinois USA","d":"13 Oct 1965","dp":"Glacier, Montana, USA","c":["F42"],"f":["F65"]},"I242143057787":{"n":"Irene Estella \"Minnie\" Jay","s":"F","b":"12 January 1870","bp":"Round Prairie, Benton, Arkansas, United States","d":"10 March 1957","dp":"Cascade, Montana","c":["F80"],"f":["F65"]},"I242143057924":{"n":"John J Crowley","s":"M","b":"1860","bp":"Clancoolbeg, Bandon, County Cork, Ireland","d":"26 OCT 1944","dp":"Denver, CO","c":["F71"],"f":["F77"]},"I242143057960":{"n":"Ella \"Nellie\" Veronica O'Connor","s":"F","b":"8 Jul 1862","bp":"County Clare, Ireland","d":"Jan 21, 1940","dp":"Denver, Adams, Colorado, United States","c":[],"f":["F77"]},"I242143057988":{"n":"John Crowley","s":"M","b":"abt 1833","bp":"Cork, Ireland","d":"","dp":"","c":[],"f":["F71"]},"I242143058006":{"n":"Anne Hales","s":"F","b":"May 1848","bp":"Knocknacurra, County Cork, Eire","d":"MAR 1901","dp":"Carey's Cross Bandon, County Cork, Ireland","c":[],"f":["F71"]},"I242143058049":{"n":"Cpl. Frank A Sandell","s":"M","b":"17 July 1835","bp":"Sweden","d":"26 Jul 1925","dp":"","c":[],"f":["F42"]},"I242143058095":{"n":"Carrie Person","s":"F","b":"1845","bp":"Sweden","d":"23 Oct 1883","dp":"Chicago, Cook County, Illinois, United States of America","c":["F39"],"f":["F42"]},"I242143058203":{"n":"Daniel Marfet Jay","s":"M","b":"25 Dec 1834","bp":"Milton, Miami, Ohio, USA","d":"8 Nov 1919","dp":"Lubbock, Lubbock, Texas, USA","c":["F58"],"f":["F80"]},"I242143058226":{"n":"Lucy Marie Hayden","s":"F","b":"9 Sep 1841","bp":"Wayne, Tuscarawas, Ohio, United States","d":"9 Sep 1902","dp":"Clairemont, Kent, Texas, United States","c":["F32"],"f":["F80"]},"I242143095952":{"n":"Tobias Munz","s":"M","b":"1888","bp":"Poland","d":"","dp":"","c":["F67"],"f":["F60"]},"I242143096703":{"n":"Eli Munz","s":"M","b":"","bp":"","d":"","dp":"","c":[],"f":["F67"]},"I242143096754":{"n":"Adolf Munz","s":"M","b":"01 Jan 1890","bp":"Poland","d":"SEP 1942","dp":"","c":["F67"],"f":["F12"]},"I242143096863":{"n":"Living","l":1,"s":"M","c":["F12"],"f":["F10"]},"I242143097324":{"n":"Living","l":1,"s":"F","c":["F9000001"],"f":["F10"]},"I242143097364":{"n":"Living","l":1,"s":"M","c":["F10"],"f":[]},"I242143098101":{"n":"Living","l":1,"s":"F","c":["F10"],"f":["F19"]},"I242143101021":{"n":"Living","l":1,"s":"F","c":[],"f":[]},"I242143101266":{"n":"Living","l":1,"s":"F","c":[],"f":["F72"]},"I242143101367":{"n":"Jerome Fallick","s":"M","b":"abt 1926","bp":"","d":"","dp":"","c":[],"f":["F46"]},"I242143102389":{"n":"Living","l":1,"s":"M","c":["F46"],"f":[]},"I242143102413":{"n":"Living","l":1,"s":"M","c":["F46"],"f":[]},"I242143102908":{"n":"Pearl Wishnefsky","s":"F","b":"ABT 1867","bp":"Poland","d":"10 MAR 1939","dp":"582 Beck Street, Bronx, New York, USA","c":["F9000021"],"f":["F83"]},"I242143102939":{"n":"Dorothy Prince","s":"F","b":"","bp":"","d":"","dp":"","c":["F83"],"f":[]},"I242143103738":{"n":"Rebecca Tevlin","s":"F","b":"11 Nov 1916","bp":"Canada","d":"25 Sep 2001","dp":"Pompano Beach, Broward, Florida, United States of America","c":[],"f":["F20"]},"I242143103741":{"n":"Living","l":1,"s":"M","c":["F20"],"f":[]},"I242143132668":{"n":"Living","l":1,"s":"M","c":["F10"],"f":[]},"I242143132723":{"n":"Living","l":1,"s":"M","c":["F10"],"f":[]},"I242143133294":{"n":"Living","l":1,"s":"M","c":[],"f":["F19"]},"I242143133686":{"n":"Living","l":1,"s":"M","c":["F19"],"f":[]},"I242143165418":{"n":"Living","l":1,"s":"F","c":["F25"],"f":["F8"]},"I242143165566":{"n":"Living","l":1,"s":"M","c":["F25"],"f":["F68"]},"I242143165869":{"n":"Living","l":1,"s":"M","c":[],"f":["F8"]},"I242143166267":{"n":"Living","l":1,"s":"M","c":["F8"],"f":[]},"I242143166479":{"n":"Living","l":1,"s":"F","c":[],"f":["F68"]},"I242143166788":{"n":"Living","l":1,"s":"F","c":["F68"],"f":["F44"]},"I242143166898":{"n":"Living","l":1,"s":"M","c":[],"f":["F44"]},"I242144040614":{"n":"Living","l":1,"s":"F","c":[],"f":[]},"I242144040838":{"n":"Living","l":1,"s":"F","c":[],"f":["F43"]},"I242144040931":{"n":"Living","l":1,"s":"F","c":[],"f":["F31"]},"I242144050204":{"n":"Rivka","s":"F","b":"","bp":"","d":"","dp":"","c":[],"f":["F67"]},"I242144050290":{"n":"Cluvia Lampel","s":"F","b":"8 FEB 1888","bp":"Kolbuszowa, Podkarpackie, Poland","d":"","dp":"","c":["F63"],"f":["F60"]},"I242144050356":{"n":"Rose Munz","s":"F","b":"29 Dec 1891","bp":"Niebylec, Podkarpackie, Poland","d":"15 Mar 1977","dp":"Miami, Miami-Dade, Florida, USA","c":["F67"],"f":["F52"]},"I242144050523":{"n":"Else Lampel","s":"F","b":"","bp":"","d":"","dp":"","c":["F63"],"f":["F49"]},"I242144050524":{"n":"Unknown","s":"F","b":"","bp":"","d":"","dp":"","c":[],"f":["F63"]},"I242144050525":{"n":"Israel Lampel","s":"M","b":"","bp":"","d":"","dp":"","c":[],"f":["F63"]},"I242144050574":{"n":"Living","l":1,"s":"M","c":[],"f":["F49"]},"I242144065896":{"n":"Sarah Munz","s":"F","b":"","bp":"","d":"","dp":"","c":["F67"],"f":[]},"I242144065923":{"n":"Nathan Munz","s":"M","b":"","bp":"","d":"","dp":"","c":["F67"],"f":[]},"I242144065962":{"n":"Mordecai Munz","s":"M","b":"","bp":"","d":"1993","dp":"","c":["F67"],"f":["F2"]},"I242144068142":{"n":"Josef Ader","s":"M","b":"07 11 1889","bp":"Nebelicz, Poland","d":"06 06 1963","dp":"Brooklyn, Kings, New York, USA","c":[],"f":["F52"]},"I242144070329":{"n":"Izaak Isi Ader","s":"M","b":"01 18 1914","bp":"Kolbuszowa, Poland","d":"1991","dp":"Tamarac, Broward, Florida, USA","c":["F52"],"f":[]},"I242144070334":{"n":"Teddy Ader","s":"M","b":"9 Mar 1915","bp":"Federal Republic of Germany","d":"21 Oct 2003","dp":"(U.S. Consulate) Jerusalem, Israel","c":["F52"],"f":[]},"I242144070336":{"n":"Herman Ader","s":"M","b":"14 Feb 1923","bp":"Germany","d":"27 Sep 2001","dp":"Las Vegas, Clark, Nevada, USA","c":["F52"],"f":[]},"I242144070342":{"n":"Molly Ader","s":"F","b":"Abt. 1918","bp":"Köln, Nordrhein-Westfalen, Germany","d":"1 Mar 1990","dp":"Florida, USA","c":["F52"],"f":[]},"I242144158147":{"n":"Dora (Deborah) Weissmann","s":"F","b":"17 July 1895","bp":"","d":"","dp":"Auschwitz, Malopolskie, Poland","c":["F82"],"f":["F12"]},"I242144158417":{"n":"Living","l":1,"s":"F","c":[],"f":["F2"]},"I242144168322":{"n":"Rosie Lampel","s":"F","b":"27 OCT 1886","bp":"Kolbuszowa, Podkarpackie, Poland","d":"","dp":"","c":["F63"],"f":[]},"I242144214138":{"n":"Lars Persson","s":"M","b":"22 dec. 1805","bp":"Kullan, Jämshög, Blekinge","d":"","dp":"USA","c":[],"f":["F39"]},"I242144214165":{"n":"Hanna Persson f. Åkersdotter","s":"F","b":"24 sept. 1804","bp":"Filkesboda nr. 2, Vånga, Villands härad, Skåne","d":"18 maj 1845","dp":"Kullan, Jämshög, Blekinge","c":[],"f":["F39"]},"I242144214205":{"n":"George Jay","s":"M","b":"11 August 1804","bp":"Meadville, Crawford, Pennsylvania, United States","d":"12 December 1875","dp":"Berlin, Bureau, Illinois, United States","c":[],"f":["F58"]},"I242144214249":{"n":"Zachariah Hayden","s":"M","b":"1 Mar 1819","bp":"Rostraver, Westmoreland, Pennsylvania, USA","d":"1906","dp":"Otter Creek, Lucas, Iowa, USA","c":[],"f":["F32"]},"I242144214295":{"n":"Hannah Welch Scott","s":"F","b":"20 Feb 1820","bp":"Dayton, Montgomery, Ohio, USA","d":"22 Nov 1893","dp":"Otter Creek, Lucas, Iowa, USA","c":[],"f":["F32"]},"I242144214314":{"n":"Elizabeth Burnside","s":"F","b":"5 Mar 1808","bp":"Rockingham, Virginia, United States","d":"5 Sep 1839","dp":"Troy, Miami, Ohio, United States","c":[],"f":["F58"]},"I242144214472":{"n":"Samuel Stephenson","s":"M","b":"7 Mar 1770","bp":"Hunterdon County, New Jersey, USA","d":"26 Jun 1845","dp":"Celina, Mercer, Ohio, USA","c":["F76"],"f":["F21"]},"I242144214527":{"n":"Catharine Haller","s":"F","b":"22 Apr 1771","bp":"Stoney Creek, Fredrick, Virginia, United States","d":"10 Aug 1847","dp":"Mercer County, Ohio, United States of America","c":["F48"],"f":["F21"]},"I242144214564":{"n":"Samuel Stephenson","s":"M","b":"1748","bp":"Donegal, Ireland","d":"6 Apr 1814","dp":"Hannastown, Westmoreland, PA, USA","c":[],"f":["F76"]},"I242144214632":{"n":"Mary Riley","s":"F","b":"1750","bp":"Ireland","d":"12 Apr 1813","dp":"Pennsylvania","c":[],"f":["F76"]},"I242144214671":{"n":"Peter Aller","s":"M","b":"1740","bp":"Bremen, Germany","d":"1788","dp":"New Jersey","c":[],"f":["F48"]},"I242144214711":{"n":"Catherine Case","s":"F","b":"1741","bp":"Amwell, Hunterdon, New Jersey, United States","d":"25 Jul 1823","dp":"New Jersey, USA","c":[],"f":["F48"]},"I242144214754":{"n":"Hubbard Brown","s":"M","b":"1768","bp":"Salisbury, Rockingham, North Carolina, United States","d":"1 Oct 1849","dp":"Stokes, North Carolina, United States","c":[],"f":["F85"]},"I242144214884":{"n":"George Hamilton Lackey","s":"M","b":"14 Sep 1759","bp":"Belfast, Antrim, Ireland","d":"4 Mar 1841","dp":"North Carolina, United States of America","c":[],"f":["F70"]},"I242144214898":{"n":"Lucy Sharp","s":"F","b":"1778","bp":"Patrick, Virginia, USA","d":"1865","dp":"Stokes, North Carolina, USA","c":[],"f":["F70"]},"I242144214920":{"n":"John Adam Corn","s":"M","b":"26 Jan 1783","bp":", Henry, Virginia, USA","d":"27 Jan 1856","dp":", Patrick, Virginia, USA","c":[],"f":["F47"]},"I242144214945":{"n":"Elizabeth Adams","s":"F","b":"1789","bp":"Patrick, Virginia, United States","d":"12 Sept 1877","dp":"Patrick, Virginia","c":[],"f":["F47"]},"I242144215228":{"n":"Horace Burr","s":"M","b":"16 Dec 1766","bp":"Wintonberry, Hartford, Connecticut, USA","d":"1822","dp":"New York, USA","c":[],"f":["F24"]},"I242144215288":{"n":"Concurrance Hungerford","s":"F","b":"12 Mar 1769","bp":"Bristol, Hartford, Connecticut, USA","d":"8 Aug 1860","dp":"Rome Township, Ashtabula, Ohio, United States","c":[],"f":["F24"]},"I242144215576":{"n":"Myrtle Sandall","s":"F","b":"May 1888","bp":"Texas","d":"","dp":"","c":["F65"],"f":[]},"I242144215579":{"n":"Milton Sandall","s":"M","b":"Aug 1889","bp":"Texas","d":"","dp":"","c":["F65"],"f":[]},"I242144215580":{"n":"Lucile Sandall","s":"F","b":"Sep 1895","bp":"Texas","d":"","dp":"","c":["F65"],"f":[]},"I242144215582":{"n":"Dewey Sandall","s":"M","b":"Sep 1898","bp":"Texas","d":"","dp":"","c":["F65"],"f":[]},"I242144216117":{"n":"Annie Crowley","s":"F","b":"29 Oct 1893","bp":"Denver County, Colorado, USA","d":"13 Sept 1987","dp":"Laramie, Wyoming, USA","c":[],"f":["F69"]},"I242144216120":{"n":"Eugene Wilson","s":"M","b":"13 October 1910","bp":"","d":"25 March 1968","dp":"","c":[],"f":["F40"]},"I242144240673":{"n":"Lazar Weissmann","s":"M","b":"","bp":"","d":"","dp":"","c":[],"f":["F82","F56"]},"I242144240674":{"n":"not known","s":"F","b":"","bp":"","d":"","dp":"","c":[],"f":["F82"]},"I242144240675":{"n":"Sophie (Sissel) Weissmann","s":"F","b":"17 Jan 1899","bp":"","d":"","dp":"Aushwitz, Poland","c":["F82","F56"],"f":["F55"]},"I242144240677":{"n":"Sarah Weissmann","s":"F","b":"","bp":"","d":"","dp":"","c":["F82"],"f":[]},"I242144240679":{"n":"Edith Munz","s":"F","b":"4 sep 1922","bp":"Cologne, North Rhine-Westphalia, Germany","d":"","dp":"Auschwitz, Malopolskie, Poland","c":["F12"],"f":[]},"I242144241633":{"n":"Unknown Wilder","s":"F","b":"","bp":"","d":"","dp":"","c":[],"f":["F30"]},"I242144241722":{"n":"Tzvi Unknown","s":"M","b":"","bp":"","d":"","dp":"","c":["F30"],"f":["F86"]},"I242144241996":{"n":"Living","l":1,"s":"M","c":["F86"],"f":["F37"]},"I242144242031":{"n":"Living","l":1,"s":"M","c":["F86"],"f":[]},"I242144242070":{"n":"Living","l":1,"s":"","c":[],"f":["F37"]},"I242144243128":{"n":"not known","s":"F","b":"","bp":"","d":"","dp":"","c":[],"f":["F56"]},"I242144243129":{"n":"Sarah Weissmann","s":"F","b":"","bp":"","d":"","dp":"","c":["F56"],"f":[]},"I242144243130":{"n":"Leo (Leib) Weissmann","s":"M","b":"30 Sep 1898","bp":"Korczyna, Poland","d":"8 November 1969","dp":"Bronx, Bronx, New York, USA","c":[],"f":["F55"]},"I242144637414":{"n":"Living","l":1,"s":"M","c":["F41"],"f":["F28"]},"I242144637439":{"n":"Living","l":1,"s":"F","c":[],"f":["F28"]},"I242144638038":{"n":"Living","l":1,"s":"M","c":["F28"],"f":["F59"]},"I242144638074":{"n":"Living","l":1,"s":"F","c":["F28"],"f":[]},"I242144638630":{"n":"Living","l":1,"s":"F","c":[],"f":["F59"]},"I9000001":{"n":"Reinhold Egon Basch","s":"M","b":"31 OCT 1899","bp":"Hamburg, Germany","d":"","dp":"","c":[],"f":["F9000001"]},"I9000002":{"n":"Edith Elkeles","s":"F","b":"8 AUG 1903","bp":"Hamburg, Germany","d":"","dp":"","c":[],"f":["F9000001"]},"I9000003":{"n":"Living","l":1,"s":"F","c":["F9000001"],"f":[]},"I9000004":{"n":"Hersh Plonchak","s":"M","b":"","bp":"","d":"","dp":"","c":[],"f":["F9000002"]},"I9000005":{"n":"Sarah Gittel","s":"F","b":"","bp":"","d":"","dp":"","c":[],"f":["F9000002"]},"I9000006":{"n":"Israel Plonchak","s":"M","b":"ABT 1866","bp":"Lomza, Podlaskie, Poland","d":"19 SEP 1941","dp":"Brooklyn, Kings, New York, USA","c":["F9000002"],"f":[]},"I9000007":{"n":"Szyman Lebert","s":"M","b":"","bp":"","d":"","dp":"","c":[],"f":["F9000003"]},"I9000008":{"n":"Ojzer Kielman Wilder","s":"M","b":"14 FEB 1856","bp":"Hrubieszow, Lubelskie, Poland","d":"","dp":"","c":["F9000006"],"f":["F9000004"]},"I9000009":{"n":"Laja Menucha Szrojt","s":"F","b":"16 AUG 1853","bp":"Uchanie, Lubelskie, Poland","d":"","dp":"","c":["F9000011"],"f":["F9000004"]},"I9000010":{"n":"Kiwa Wilder","s":"M","b":"FEB 1882","bp":"Hrubieszow, Lubelskie, Poland","d":"","dp":"","c":["F9000004"],"f":["F9000005"]},"I9000011":{"n":"Sara Wilder","s":"F","b":"ABT 1887","bp":"Hrubieszow, Lubelskie, Poland","d":"","dp":"","c":[],"f":["F9000005"]},"I9000012":{"n":"Abraham Wilder","s":"M","b":"10 APR 1909","bp":"Hrubieszow, Lubelskie, Poland","d":"","dp":"","c":["F9000005"],"f":[]},"I9000013":{"n":"Max Wilder","s":"M","b":"5 JAN 1918","bp":"Hrubieszow, Lubelskie, Poland","d":"","dp":"","c":["F9000005"],"f":[]},"I9000014":{"n":"Mordko Hersz Wilder","s":"M","b":"10 FEB 1828","bp":"Hrubieszow, Lubelskie, Poland","d":"","dp":"","c":["F9000007"],"f":["F9000006"]},"I9000015":{"n":"Ester Bluma Bezen","s":"F","b":"ABT 1830","bp":"Hrubieszow, Lubelskie, Poland","d":"","dp":"","c":["F9000008"],"f":["F9000006"]},"I9000016":{"n":"Hersz Wilder","s":"M","b":"ABT 1790","bp":"","d":"","dp":"","c":[],"f":["F9000007"]},"I9000017":{"n":"Pesa","s":"F","b":"ABT 1804","bp":"","d":"","dp":"","c":[],"f":["F9000007"]},"I9000018":{"n":"Towia Bezen","s":"M","b":"ABT 1803","bp":"Hrubieszow, Lubelskie, Poland","d":"","dp":"","c":["F9000009"],"f":["F9000008"]},"I9000019":{"n":"Chaja Nudel","s":"F","b":"ABT 1809","bp":"Hrubieszow, Lubelskie, Poland","d":"","dp":"","c":["F9000010"],"f":["F9000008"]},"I9000020":{"n":"Chewa Beyzen","s":"M","b":"","bp":"","d":"BEF 7 AUG 1827","dp":"","c":[],"f":["F9000009"]},"I9000021":{"n":"Chaja Beyzen","s":"F","b":"","bp":"","d":"BEF 7 AUG 1827","dp":"","c":[],"f":["F9000009"]},"I9000022":{"n":"Icek Nudel","s":"M","b":"","bp":"","d":"","dp":"","c":[],"f":["F9000010"]},"I9000023":{"n":"Marya Nudel","s":"F","b":"","bp":"","d":"","dp":"","c":[],"f":["F9000010"]},"I9000024":{"n":"Jankiel Hersz Szroit","s":"M","b":"ABT 1832","bp":"","d":"BEF 1877","dp":"","c":["F9000012"],"f":["F9000011"]},"I9000025":{"n":"Dwojra Frajda Reder","s":"F","b":"ABT 1834","bp":"Uchanie, Lubelskie, Poland","d":"","dp":"","c":["F9000013"],"f":["F9000011"]},"I9000026":{"n":"Zyskel Szroit","s":"M","b":"","bp":"","d":"","dp":"","c":[],"f":["F9000012"]},"I9000027":{"n":"Zelda Szroit","s":"F","b":"","bp":"","d":"","dp":"","c":[],"f":["F9000012"]},"I9000028":{"n":"Jankiel Reder","s":"M","b":"","bp":"","d":"","dp":"","c":[],"f":["F9000013"]},"I9000029":{"n":"Laja Reder","s":"F","b":"","bp":"","d":"BEF 18 JUN 1851","dp":"","c":[],"f":["F9000013"]},"I9000030":{"n":"Leopold Kirschner","s":"M","b":"8 DEC 1855","bp":"Vlci, Plzen, Czech Republic","d":"14 NOV 1917","dp":"Manhattan, New York, New York, USA","c":["F9000016"],"f":["F9000014"]},"I9000031":{"n":"Antonie Friedman","s":"F","b":"20 MAR 1862","bp":"Krchleby, Stredocesky, Czech Republic","d":"","dp":"","c":["F9000019"],"f":["F9000014"]},"I9000032":{"n":"Rose Kirschner","s":"F","b":"8 MAY 1892","bp":"Manhattan, New York, New York, USA","d":"","dp":"","c":["F9000014"],"f":[]},"I9000033":{"n":"Joachim Kirschner","s":"M","b":"ABT 1822","bp":"","d":"","dp":"","c":["F9000017"],"f":["F9000016"]},"I9000034":{"n":"Katharina Klein","s":"F","b":"","bp":"","d":"","dp":"","c":["F9000018"],"f":["F9000016"]},"I9000035":{"n":"Karoline Kirschner","s":"F","b":"22 FEB 1853","bp":"Vlci, Plzen, Czech Republic","d":"","dp":"","c":["F9000016"],"f":["F9000015"]},"I9000036":{"n":"Living","l":1,"s":"M","c":[],"f":["F9000015"]},"I9000037":{"n":"Isaac Kirschner","s":"M","b":"","bp":"","d":"","dp":"","c":[],"f":["F9000017"]},"I9000038":{"n":"Josef Klein","s":"M","b":"","bp":"","d":"","dp":"","c":[],"f":["F9000018"]},"I9000039":{"n":"Anna Klein","s":"F","b":"","bp":"","d":"","dp":"","c":[],"f":["F9000018"]},"I9000040":{"n":"Adam Friedman","s":"M","b":"","bp":"","d":"","dp":"","c":[],"f":["F9000019"]},"I9000041":{"n":"Rosalia Kaufmann","s":"F","b":"","bp":"","d":"","dp":"","c":["F9000020"],"f":["F9000019"]},"I9000042":{"n":"Jacob Kaufmann","s":"M","b":"","bp":"","d":"","dp":"","c":[],"f":["F9000020"]},"I9000043":{"n":"Nathan Wishnefsky","s":"M","b":"","bp":"","d":"","dp":"","c":[],"f":["F9000021"]},"I9000044":{"n":"Isaac Prince","s":"M","b":"MAY 1867","bp":"Poland","d":"23 APR 1927","dp":"Welfare Island, Manhattan, New York, USA","c":["F9000022"],"f":["F83"]},"I9000045":{"n":"David Prince","s":"M","b":"","bp":"","d":"","dp":"","c":[],"f":["F9000022"]},"I9000046":{"n":"Zirel","s":"F","b":"","bp":"","d":"","dp":"","c":[],"f":["F9000022"]}},"f":{"F1":{"h":"I242142777327","w":"I242142776175","k":["I242142776267","I242142777328","I242142751915"],"m":""},"F2":{"h":"I242144158417","w":"I242144065962","k":[],"m":""},"F3":{"h":"I242142937183","w":"I242142779369","k":[],"m":""},"F4":{"h":"I242142937676","w":"I242142779369","k":[],"m":""},"F5":{"h":"I242143053255","w":"I242143053285","k":["I242143053154"],"m":""},"F6":{"h":"I242142779368","w":"I242143054155","k":[],"m":""},"F7":{"h":"I242142938346","w":"I242142779364","k":[],"m":"December 26 1981"},"F8":{"h":"I242143165869","w":"I242143165418","k":["I242143166267"],"m":""},"F9":{"h":"I242142779361","w":"I242143054192","k":[],"m":""},"F10":{"h":"I242143096863","w":"I242143097324","k":["I242143132723","I242143132668","I242143098101","I242143097364"],"m":"25 Nov 1949"},"F11":{"h":"I34175978631","w":"I34175978779","k":["I34175978630"],"m":"1978"},"F12":{"h":"I242143096754","w":"I242144158147","k":["I242144240679","I242143096863"],"m":""},"F13":{"h":"I242142749951","w":"I242142750316","k":["I242142750461","I34337852991"],"m":""},"F14":{"h":"I34175978780","w":"I34175978782","k":["I34175979226","I34337852832","I34175978779"],"m":""},"F15":{"h":"I242142755114","w":"I34337852832","k":[],"m":"1971"},"F16":{"h":"I242142755866","w":"I34337852832","k":[],"m":""},"F17":{"h":"I34175978632","w":"I242142772219","k":["I34175979180","I34175978631"],"m":"13 Dec 1945"},"F18":{"h":"I242143002258","w":"I242142772219","k":[],"m":""},"F19":{"h":"I242143133294","w":"I242143098101","k":["I242143133686"],"m":""},"F20":{"h":"I242142745051","w":"I242143103738","k":["I242143103741"],"m":""},"F21":{"h":"I242144214472","w":"I242144214527","k":["I242143053255"],"m":""},"F22":{"h":"I242142776476","w":"I242142776307","k":["I242142776374"],"m":""},"F23":{"h":"I242142776267","w":"I242142778393","k":["I242142776352","I242142776307"],"m":""},"F24":{"h":"I242144215228","w":"I242144215288","k":["I242143053313"],"m":""},"F25":{"h":"I242142773187","w":"I242142772858","k":["I242143165566","I242143165418"],"m":"23 May 1949"},"F26":{"h":"I242142779539","w":"I242142779331","k":["I242142779540","I242142751606"],"m":"15 Nov 1919"},"F27":{"h":"I242143050355","w":"I242142779331","k":["I242142779540","I242142751606"],"m":"19 Feb 1911"},"F28":{"h":"I242144637414","w":"I242144637439","k":["I242144638074","I242144638038"],"m":"1969"},"F29":{"h":"I242142997970","w":"I242142747247","k":["I242142999333","I242142744865","I242142999331"],"m":""},"F30":{"h":"I242144241633","w":"I242142772361","k":["I242144241722"],"m":""},"F31":{"h":"I242142772386","w":"I242144040931","k":[],"m":""},"F32":{"h":"I242144214249","w":"I242144214295","k":["I242143058226"],"m":""},"F33":{"h":"I34175979180","w":"I242142753490","k":["I242142743425","I242142752809"],"m":"1977"},"F34":{"h":"I242143053461","w":"I242143053473","k":["I242143053392"],"m":""},"F35":{"h":"I242143054499","w":"I242143054501","k":["I242143054502","I242142751776","I242143054504"],"m":""},"F36":{"h":"I242142935152","w":"I242143054501","k":["I242143054502","I242142751776","I242143054504"],"m":""},"F37":{"h":"I242144241996","w":"I242144242070","k":[],"m":""},"F38":{"h":"I242142752148","w":"I242142751915","k":["I242142752037","I242142750316"],"m":""},"F39":{"h":"I242144214138","w":"I242144214165","k":["I242143058095"],"m":""},"F40":{"h":"I242144216120","w":"I242143054502","k":[],"m":""},"F41":{"h":"I242142773088","w":"I242142772387","k":["I242144637414"],"m":""},"F42":{"h":"I242143058049","w":"I242143058095","k":["I242143057742"],"m":""},"F43":{"h":"I242142772386","w":"I242144040838","k":[],"m":"3 Oct 1940"},"F44":{"h":"I242143166898","w":"I242143166788","k":[],"m":""},"F45":{"h":"I242142939826","w":"I242142939827","k":["I242142939831","I242142779331","I242142939829","I242142939832","I242142939833","I242142939828"],"m":"1898"},"F46":{"h":"I242143101367","w":"I242142996500","k":["I242143102413","I242143102389"],"m":""},"F47":{"h":"I242144214920","w":"I242144214945","k":["I242143053473"],"m":""},"F48":{"h":"I242144214671","w":"I242144214711","k":["I242144214527"],"m":""},"F49":{"h":"I242144050574","w":"I242144050523","k":[],"m":""},"F50":{"h":"I242142996352","w":"I242142996353","k":["I34175978780","I242142996498","I242142996500"],"m":"7 JAN 1917"},"F51":{"h":"I242142772353","w":"I242142772361","k":["I242142772386","I242142772219","I242142772387","I242142772858"],"m":""},"F52":{"h":"I242144068142","w":"I242144050356","k":["I242144070329","I242144070334","I242144070342","I242144070336"],"m":"18 Mar 1913"},"F53":{"h":"I242143053418","w":"I242143053444","k":["I242143053368"],"m":""},"F54":{"h":"I242142998664","w":"I242142998665","k":["I242142744866"],"m":""},"F55":{"h":"I242144243130","w":"I242144240675","k":[],"m":""},"F56":{"h":"I242144240673","w":"I242144243128","k":["I242144240675","I242144243129"],"m":""},"F57":{"h":"I242142743425","w":"I242142753428","k":[],"m":""},"F58":{"h":"I242144214205","w":"I242144214314","k":["I242143058203"],"m":""},"F59":{"h":"I242144638038","w":"I242144638630","k":[],"m":"12 Nov 2005"},"F60":{"h":"I242143095952","w":"I242144050290","k":["I34175978632"],"m":""},"F61":{"h":"I242143053154","w":"I242143053207","k":["I242142939827"],"m":""},"F62":{"h":"I34175978630","w":"I34337852991","k":["I242142747617"],"m":"6 Apr 2008"},"F63":{"h":"I242144050525","w":"I242144050524","k":["I242144168322","I242144050290","I242144050523"],"m":""},"F64":{"h":"I242142752885","w":"I242142752809","k":[],"m":"13 Jul 2008"},"F65":{"h":"I242143057742","w":"I242143057787","k":["I242144215576","I242144215579","I242142935152","I242144215580","I242144215582"],"m":"1890"},"F66":{"h":"I242142751606","w":"I242142751776","k":["I242142779369","I242142749951","I242142779364","I242142779361","I242142779363","I242142779366","I242142779368"],"m":""},"F67":{"h":"I242143096703","w":"I242144050204","k":["I242143095952","I242143096754","I242144050356","I242144065962","I242144065923","I242144065896"],"m":""},"F68":{"h":"I242143165566","w":"I242143166479","k":["I242143166788"],"m":"1977"},"F69":{"h":"I242142935152","w":"I242144216117","k":["I242143054502"],"m":""},"F70":{"h":"I242144214884","w":"I242144214898","k":["I242143053461"],"m":""},"F71":{"h":"I242143057988","w":"I242143058006","k":["I242143057924"],"m":""},"F72":{"h":"I242142996498","w":"I242143101266","k":[],"m":""},"F73":{"h":"I242142752348","w":"I242142752037","k":[],"m":"24 Dec 1985"},"F74":{"h":"I242143053368","w":"I242143053392","k":["I242142939826"],"m":""},"F75":{"h":"I242142773333","w":"I242142773334","k":["I242142773445","I242142773187"],"m":"13 Nov 1917"},"F76":{"h":"I242144214564","w":"I242144214632","k":["I242144214472"],"m":""},"F77":{"h":"I242143057924","w":"I242143057960","k":["I242143054501"],"m":""},"F78":{"h":"I242142744865","w":"I242142744866","k":["I242142745051","I34175978782","I242142745049","I242142745050"],"m":"1923"},"F79":{"h":"I242142754621","w":"I34175979226","k":[],"m":""},"F80":{"h":"I242143058203","w":"I242143058226","k":["I242143057787"],"m":""},"F81":{"h":"I242143053313","w":"I242143053327","k":["I242143053207"],"m":""},"F82":{"h":"I242144240673","w":"I242144240674","k":["I242144158147","I242144240675","I242144240677"],"m":""},"F83":{"h":"I9000044","w":"I242143102908","k":["I242142996353","I242143102939"],"m":"16 JUN 1894"},"F84":{"h":"I242142778393","w":null,"k":["I242142778477","I242142778478","I242142778479"],"m":""},"F85":{"h":"I242144214754","w":null,"k":["I242143053418"],"m":""},"F86":{"h":"I242144241722","w":null,"k":["I242144241996","I242144242031"],"m":""},"F9000001":{"h":"I9000001","w":"I9000002","k":["I242143097324","I9000003"],"m":""},"F9000002":{"h":"I9000004","w":"I9000005","k":["I242142997970","I9000006"],"m":""},"F9000003":{"h":"I9000007","w":null,"k":["I242142772361"],"m":""},"F9000004":{"h":"I9000008","w":"I9000009","k":["I9000010","I242142772353"],"m":"1877"},"F9000005":{"h":"I9000010","w":"I9000011","k":["I9000012","I9000013"],"m":""},"F9000006":{"h":"I9000014","w":"I9000015","k":["I9000008"],"m":"23 DEC 1846"},"F9000007":{"h":"I9000016","w":"I9000017","k":["I9000014"],"m":""},"F9000008":{"h":"I9000018","w":"I9000019","k":["I9000015"],"m":"7 AUG 1827"},"F9000009":{"h":"I9000020","w":"I9000021","k":["I9000018"],"m":""},"F9000010":{"h":"I9000022","w":"I9000023","k":["I9000019"],"m":""},"F9000011":{"h":"I9000024","w":"I9000025","k":["I9000009"],"m":"18 JUN 1851"},"F9000012":{"h":"I9000026","w":"I9000027","k":["I9000024"],"m":""},"F9000013":{"h":"I9000028","w":"I9000029","k":["I9000025"],"m":""},"F9000014":{"h":"I9000030","w":"I9000031","k":["I242142996352","I9000032"],"m":"22 DEC 1889"},"F9000015":{"h":"I9000036","w":"I9000035","k":[],"m":"31 AUG 1879"},"F9000016":{"h":"I9000033","w":"I9000034","k":["I9000035","I9000030"],"m":"19 DEC 1849"},"F9000017":{"h":"I9000037","w":null,"k":["I9000033"],"m":""},"F9000018":{"h":"I9000038","w":"I9000039","k":["I9000034"],"m":""},"F9000019":{"h":"I9000040","w":"I9000041","k":["I9000031"],"m":"MAR 1852"},"F9000020":{"h":"I9000042","w":null,"k":["I9000041"],"m":""},"F9000021":{"h":"I9000043","w":null,"k":["I242143102908"],"m":""},"F9000022":{"h":"I9000045","w":"I9000046","k":["I9000044"],"m":""}}};
 {
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-
-/* ---------- timeline ---------- */
-const TL=[
- ['1868','Mendel born, 2 Sept, probably in Różan.',''],
- ['1881','','Pogroms after Alexander II\u2019s murder start mass Jewish emigration from Russia.'],
- ['1905','','Revolution and a new wave of pogroms in the Russian Empire.'],
- ['1907','Mendel sails from Hamburg; lands in New York 8 Nov.',''],
- ['1908','Mendel\u2019s brother Israel follows from Różan.',''],
- ['1914','','First World War begins; Łomża province becomes a front line.'],
- ['1915','Family likely flees or is expelled east (guess).','German Narew offensive; fighting at Różan. Russian army expels Jews from the front.'],
- ['1917','','Russian Revolution.'],
- ['1918','Samuel born in Omsk, July.','Omsk becomes Kolchak\u2019s White capital.'],
- ['1919','','Red Army takes Omsk, November.'],
- ['1920','Rose Ann born in Omsk, 1 April.','Polish\u2013Soviet War.'],
- ['1921','Jake reaches New York via Danzig.','Treaty of Riga; refugees may return to Poland.'],
- ['1922','Zelik (Alexander) born in Omsk. Mendel petitions for US citizenship.',''],
- ['1923','Hinda and Herman leave Omsk; Ellis Island, 6 July.',''],
- ['1924','','US Immigration Act sets strict quotas by birthplace.'],
- ['1927','Gertrude born in Minsk, 20 Dec.',''],
- ['1928','Visas at Riga, 8 July. <i>Scythia</i> reaches New York, 14 Aug.',''],
- ['1931','Mendel dies in Manhattan, 15 Oct.',''],
- ['1933','','US recognises the Soviet Union.'],
- ['1934','Harry\u2019s family on Beck Street, Bronx.','']];
-$('tl').insertAdjacentHTML('beforeend',TL.map(([y,f,w])=>`<div class="y">${y}</div><div class="c f">${f}</div><div class="c w">${w}</div>`).join(''));
-
-/* ---------- people of the chapter ---------- */
-const GEN=[
- ['Mendel\u2019s parents',[['I9000004','Hersh Plonchak',''],['I9000005','Sarah Gittel','']]],
- ['First to America',[['I242142997970','Mendel (Max) Plonchak','1868 Różan? – 1931 Manhattan'],['I242142747247','Hinda-Lea Rosenberg','b. 1878 – 1944 New York'],['I9000006','Israel Plonchak','Mendel\u2019s brother, 1866–1941']]],
- ['Mendel\u2019s sons and Bella',[['I242142744865','Harry (Hersh) Plonchak','b. 1892–96 Różan – 1973 Bronx'],['I242142744866','Bella Denda','1900 Poland – 1990 Bronx'],['I242142999333','Jake (Yankel)',''],['I242142999331','Herman David (Chaim-David)','']]],
- ['Harry and Bella\u2019s children',[['I242142745051','Samuel','b. 1918 Omsk'],['I34175978782','Rose Ann (Nana)','1920 Omsk – 2003 Queens'],['I242142745049','Zelik / Alexander','b. 1922 Omsk'],['','Gertrude Sarah','b. 1927 Minsk · not yet in tree']]]];
-$('strip').innerHTML=GEN.map(([l,ps])=>`<div class="gen"><span class="lbl">${l}</span>${ps.map(([id,n,s])=>`<button class="pc${id==='I34175978782'?' dan':''}" ${id?`data-id="${id}"`:'disabled'}>${n}${s?`<small>${s}</small>`:''}</button>`).join('')}</div>`).join('');
-$('strip').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const d=hier.find(a=>a.data.id===b.dataset.id);if(d){pick(d);$('lineage').scrollIntoView({behavior:'smooth'})}else{show(b.dataset.id);$('tree').scrollIntoView({behavior:'smooth'})}});
-
-/* ---------- tree explorer ---------- */
-const P=PEOPLE.p,F=PEOPLE.f;
-const yr=s=>(String(s).match(/1[5-9]\d\d|20\d\d/g)||[]).pop()||'';
-const span=p=>p.l?'':[yr(p.b),yr(p.d)].some(Boolean)?`${yr(p.b)||'?'}–${yr(p.d)}`:'';
-const card=(id,cls='')=>{const p=P[id];if(!p)return'';return `<button class="pc ${cls}" data-id="${id}">${esc(p.n)}${span(p)?`<small>${esc(span(p))}</small>`:''}</button>`};
-const CORR={I242142997970:'The tree file still has Mendel born about 1880 and dying in Łomża. The records say born 2 Sep 1868, died 15 Oct 1931 in Manhattan. That correction is waiting to be applied.',I34175978782:'The tree file has 1 Apr 1919 in Minsk. Her own Social Security file gives 1 Apr 1920, and the 1928 ship\u2019s list says Omsk.',I242142744865:'Records give Harry\u2019s birth year as anything from 1892 to 1896.'};
-const INCH={I242142997970:1,I34175978782:1,I242142744865:1,I242142744866:1,I242142747247:1,I9000004:1,I9000005:1,I9000006:1,I242142745051:1,I242142745049:1,I242142999333:1,I242142999331:1};
-let cur='';
-function show(id){
- const p=P[id];if(!p)return;cur=id;
- const par=[],sib=[];
- p.c.forEach(fid=>{const f=F[fid];if(!f)return;[f.h,f.w].forEach(x=>x&&par.push(x));f.k.forEach(k=>k!==id&&sib.push(k))});
- const fams=p.f.map(fid=>F[fid]).filter(Boolean);
- const sp=fams.map(f=>f.h===id?f.w:f.h).filter(Boolean);
- const kids=fams.flatMap(f=>f.k);
- const facts=p.l?'<dd style="grid-column:1/-1">Details of living people are kept private.</dd>':[['Born',[p.b,p.bp].filter(Boolean).join(', ')],['Died',[p.d,p.dp].filter(Boolean).join(', ')],['Married',fams.map(f=>f.m).filter(Boolean).join('; ')]].filter(r=>r[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')||'<dd style="grid-column:1/-1">No dates recorded yet.</dd>';
- $('ex').innerHTML=
-  (par.length?`<div class="row"><span class="lbl">Parents</span>${par.map(x=>card(x)).join('')}</div><div class="arrow" aria-hidden="true">↓</div>`:`<div class="row"><span class="lbl">Parents not known yet</span></div>`)+
-  `<div class="focus" aria-live="polite"><h3>${esc(p.n)}</h3><dl>${facts}</dl>${CORR[id]?`<div class="note">${esc(CORR[id])}</div>`:''}${INCH[id]?`<div class="note"><a href="#plonchak">Read their story in the Plonchak chapter</a></div>`:''}</div>`+
-  (sp.length?`<div class="row"><span class="lbl">Spouse</span>${sp.map(x=>card(x)).join('')}</div>`:'')+
-  (kids.length?`<div class="arrow" aria-hidden="true">↓</div><div class="row"><span class="lbl">Children</span>${kids.map(x=>card(x)).join('')}</div>`:'')+
-  (sib.length?`<div class="row"><span class="lbl">Brothers and sisters</span>${sib.map(x=>card(x)).join('')}</div>`:'');
-}
-$('ex').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){show(b.dataset.id);$('ex').scrollIntoView({behavior:'smooth',block:'nearest'})}});
-$('hits').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b){show(b.dataset.id);$('hits').innerHTML='';$('q').value=''}});
-$('home').addEventListener('click',()=>show('I34175978782'));
-$('q').addEventListener('input',()=>{const t=$('q').value.trim().toLowerCase();$('hits').innerHTML=t.length<2?'':Object.entries(P).filter(([k,v])=>!v.l&&v.n.toLowerCase().includes(t)).slice(0,24).map(([k])=>card(k)).join('')});
-show('I34175978782');
-
-/* ---------- lineage tree ---------- */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ROOT='I34175978630';
 const LINES=[
- {k:'munz',n:'Munz / Lampel',c:'#ff7a5c',g:'I242143095952',gp:'I242142772219',from:'Niebylec and Kolbuszowa, Galicia',rt:'Galicia → Cologne → New York, 1937',txt:'Tobias Munz and Sluwe Lempel; their son Isidor, a Hakoah Köln sprinter, emigrated in 1937. Tobias and Sluwe were murdered in the Holocaust.'},
- {k:'wilder',n:'Wilder / Lebert',c:'#5fd0b0',g:'I242142772353',from:'Hrubieszów, Lublin province',rt:'Hrubieszów → New York, 1920–21',txt:'Abraham Wilder, a New York butcher, and Anna (Chana) Lebert. Registers take the line back to Hersz and Pesa Wilder, born around 1790 and 1804.'},
- {k:'kirschner',n:'Kirschner / Prince',c:'#86b2ff',g:'I242142996352',from:'Vlčí and Krchleby, Bohemia; Poland',rt:'Bohemia and Poland → Lower East Side, 1880s–90s',txt:'Emil Kirschner, son of Leopold Kirschner and Antonie Friedman, married Anna Prince, born on Pitt Street in 1895.'},
- {k:'plonchak',n:'Plonchak / Denda',c:'#f2c262',g:'I242142744865',from:'Różan, Łomża province',rt:'Różan → Omsk → Minsk → New York, 1928',txt:'Harry Plonchak and Bella Denda, whose children were born in Omsk during and after the First World War.',ch:'#plonchak'}];
-const LINEOF={};
-const parentsOf=x=>{const p=P[x];if(!p)return[];const f=F[p.c[0]];return f?[f.h,f.w].filter(Boolean):[]};
-// line membership: everyone above Isidor = munz, above Clara = wilder, above DDK = kirschner, above Rose Ann = plonchak
-const GPS={I242143095952:'munz',I242144050290:'munz',I242142772353:'wilder',I242142772361:'wilder',I242142996352:'kirschner',I242142996353:'kirschner',I242142744865:'plonchak',I242142744866:'plonchak'};
-const GRANDS={I242142772219:1,I242143095952:0,I34175978782:1,I34175978780:0};
-function tag(x,l){if(LINEOF[x])return;LINEOF[x]=l;parentsOf(x).forEach(y=>tag(y,l))}
-Object.entries(GPS).forEach(([x,l])=>tag(x,l));
-LINEOF.I242142772219='wilder';LINEOF.I34175978782='plonchak';LINEOF.I242143095952='munz';LINEOF.I34175978780='kirschner';
-const CH={I242142997970:'#s-mendel',I242142747247:'#s-omsk',I9000004:'#s-origins',I9000005:'#s-origins',I242142744865:'#s-minsk',I242142744866:'#s-minsk',I34175978782:'#s-omsk'};
-const LC=Object.fromEntries(LINES.map(l=>[l.k,l]));
-const lname=x=>x===ROOT?'Dan':P[x].l?'Living':P[x].n;
-const hier=d3.hierarchy({id:ROOT},d=>parentsOf(d.id).map(id=>({id})));
-const lt=d3.select('#lt');
-let sel=null,lineSel=null;
-function drawTree(){
- const leaves=hier.leaves().length,depth=hier.height;
- const colW=156,LW=130,rowH=30,W=colW*depth+LW+30,TH=leaves*rowH,H=TH+30+(innerWidth>=1000?200:0);
- d3.tree().size([TH,colW*depth]).separation((a,b)=>a.parent===b.parent?1:1.15)(hier);
- lt.attr('width',W).attr('height',H).selectAll('*').remove();
- const g=lt.append('g').attr('transform','translate(16,15)');
- g.selectAll('path').data(hier.links()).join('path').attr('class','lk')
-  .attr('stroke',d=>LC[LINEOF[d.target.data.id]]?.c||'#8793a5')
-  .attr('d',d=>{const x0=d.source.y+LW,x1=d.target.y,m=(x0+x1)/2;return `M${d.source.y},${d.source.x}H${x0}C${m},${d.source.x} ${m},${d.target.x} ${x1},${d.target.x}H${x1+LW}`});
- const n=g.selectAll('g.nd').data(hier.descendants()).join('g').attr('class','nd').attr('tabindex',0).attr('role','button')
-  .attr('aria-label',d=>lname(d.data.id)).attr('transform',d=>`translate(${d.y},${d.x})`);
- n.append('circle').attr('r',d=>d.depth===0?7:5).attr('fill',d=>LC[LINEOF[d.data.id]]?.c||'#e9ecf1');
- const t=n.append('text').attr('x',4).attr('y',-6).attr('fill','#e9ecf1').attr('font-size',13).attr('font-weight',600).attr('paint-order','stroke').attr('stroke','#0d1622').attr('stroke-width',3);
- t.text(d=>{const s=lname(d.data.id);return s.length>19?s.slice(0,18)+'…':s});
- n.append('text').attr('x',4).attr('y',16).attr('fill','#9aa4b4').attr('font-size',11.5).attr('paint-order','stroke').attr('stroke','#0d1622').attr('stroke-width',3).text(d=>d.data.id===ROOT?'':span(P[d.data.id]));
- n.on('mouseenter',(e,d)=>light(d)).on('mouseleave',()=>light(sel)).on('click',(e,d)=>pick(d)).on('keydown',(e,d)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(d)}});
- if(sel)pick(hier.find(d=>d.data.id===sel.data.id),true);
-}
-function light(d){
- const on=new Set();
- if(d){d.ancestors().forEach(a=>on.add(a));d.descendants().forEach(a=>on.add(a))}
- else if(lineSel){hier.descendants().forEach(a=>{if(LINEOF[a.data.id]===lineSel)a.ancestors().forEach(b=>on.add(b))})}
- lt.classed('on',on.size>0);
- lt.selectAll('.nd').classed('hi',a=>on.has(a)).classed('sel',a=>sel&&a===sel);
- lt.selectAll('.lk').classed('hi',l=>on.has(l.source)&&on.has(l.target));
-}
-function pane(d){
- const id=d.data.id,p=P[id],l=LC[LINEOF[id]];
- const gen=['Dan','Parent','Grandparent','Great-grandparent','2× great-grandparent','3× great-grandparent','4× great-grandparent','5× great-grandparent'][d.depth];
- const facts=id===ROOT||p.l?'<p>Living people are shown without details.</p>':`<dl>${[['Born',[p.b,p.bp].filter(Boolean).join(', ')],['Died',[p.d,p.dp].filter(Boolean).join(', ')]].filter(r=>r[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')||'<dd style="grid-column:1/-1">No dates recorded yet.</dd>'}</dl>`;
- $('pane').innerHTML=`<h3>${esc(lname(id))}</h3><div class="ln" style="color:${l?l.c:'#c3cad6'}">${gen}${l?' · '+l.n+' line':''}</div>${facts}${CORR[id]?`<p style="color:#ffb3a3;font-size:14px">${esc(CORR[id])}</p>`:''}${CH[id]?`<a href="${CH[id]}">Read about them in the Plonchak chapter</a>`:l&&l.ch?`<a href="${l.ch}">Read the Plonchak chapter</a>`:l?'<p style="font-size:14px">This line\u2019s chapter is still being written.</p>':''}${id===ROOT?'':`<button class="lnk" data-go="${id}">See brothers, sisters and children</button>`}`;
-}
-function pick(d,quiet){if(!d)return;sel=d;lineSel=null;setLineBtns();light(d);pane(d)}
-$('pane').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){show(b.dataset.go);$('tree').scrollIntoView({behavior:'smooth'})}});
-function setLineBtns(){document.querySelectorAll('.lb').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===lineSel))}
-$('lines').innerHTML=LINES.map(l=>`<button class="lb" style="--c:${l.c}" data-k="${l.k}" aria-pressed="false">${l.n}</button>`).join('');
-$('lines').addEventListener('click',e=>{const b=e.target.closest('.lb');if(!b)return;lineSel=lineSel===b.dataset.k?null:b.dataset.k;sel=null;setLineBtns();light(null);const l=LC[lineSel];$('pane').innerHTML=l?`<h3>${l.n}</h3><div class="ln" style="color:${l.c}">${l.from}</div><p>${l.txt}</p>${l.ch?`<a href="${l.ch}">Read the chapter</a>`:'<p style="font-size:14px">Chapter still being written.</p>'}`:intro});
-const intro='<h3>Start anywhere</h3><p>Each colour is one of Dan\u2019s four grandparents\u2019 families. Hover over or tap a name to light up the branch from Dan back through that person, and everyone behind them.</p><p>Gold is the Plonchak line, the first with a full chapter.</p>';
-$('pane').innerHTML=intro;
-$('cards').innerHTML=LINES.map(l=>`<div class="lc" style="--c:${l.c}"><h3>${l.n}</h3><div class="rt">${l.rt}</div><div>${l.txt}</div><div style="margin-top:8px">${l.ch?`<a href="${l.ch}">Read the chapter</a>`:'<span class="soon">Chapter coming next</span>'}</div></div>`).join('');
-drawTree();
+ {k:'munz',n:'Munz / Lampel',g:'I242143095952',gp:'I242142772219'},
+ {k:'wilder',n:'Wilder / Lebert',g:'I242142772353',gp:'I242142772219'},
+ {k:'kirschner',n:'Kirschner / Prince',g:'I242142996352',gp:'I34175978780'},
+ {k:'plonchak',n:'Plonchak / Denda',g:'I242142744865',gp:'I34175978782'}];
+const GRAND={I242143095952:'munz',I242144050290:'munz',I242142772353:'wilder',I242142772361:'wilder',I242142996352:'kirschner',I242142996353:'kirschner',I242142744865:'plonchak',I242142744866:'plonchak',I242143095952x:''};
+const GP={I242143095952:0,I242142772219:0,I34175978780:0,I34175978782:0};
+const LINEFOR_GP={I242142772219:'wilder',I34175978782:'plonchak',I34175978780:'kirschner'};
+const CH={I242142997970:'plonchak.html#s-mendel',I242142747247:'plonchak.html#s-omsk',I9000004:'plonchak.html#s-origins',I9000005:'plonchak.html#s-origins',I242142744865:'plonchak.html#s-minsk',I242142744866:'plonchak.html#s-minsk',I34175978782:'plonchak.html#s-omsk',I9000006:'plonchak.html#s-mendel',I242142999333:'plonchak.html#s-omsk',I242142999331:'plonchak.html#s-omsk',I242142745051:'plonchak.html#s-omsk',I242142745049:'plonchak.html#s-omsk'};
+const CORR={I242142997970:'The tree file still has Mendel born about 1880 and dying in Łomża. The records say born 2 Sep 1868, died 15 Oct 1931 in Manhattan. That correction is waiting to be applied.',I34175978782:'The tree file has 1 Apr 1919 in Minsk. Her own Social Security file gives 1 Apr 1920, and the 1928 ship\u2019s list says Omsk.',I242142744865:'Records give Harry\u2019s birth year as anything from 1892 to 1896.'};
+let P={},F={},LINEOF={},focus=ROOT,gens=innerWidth<760?2:3,sel=null,els=new Map();
 
-/* ---------- story map ----------
- Zoom rules (Dan, 21 Dec 2026, OSM zoom levels):
-   a place in the US where family lived or something happened: 15
-   a place outside the US where family lived: 7
-   a place outside the US where something happened (port, consulate, camp): 12
-   a journey: fit the whole route, never closer than 5
- Every move: north up, no tilt, same steady speed (out, across, in).
- A step changes when its paragraph crosses the middle of the screen. */
-const PL={
- Rozan:[21.40,52.88,'Różan','home until about 1915'],
- Hamburg:[9.97,53.54,'Hamburg','port, 1907'],
- Omsk:[73.37,54.99,'Omsk','home, about 1915–1923'],
- Minsk:[27.56,53.90,'Minsk','home, 1923–1928'],
- Riga:[24.11,56.95,'Riga','US consulate, visas 1928'],
- Liverpool:[-2.99,53.40,'Liverpool','port, 1928'],
- Southampton:[-1.40,50.90,'Southampton','port, 1923'],
- NY:[-74.01,40.70,'New York',''],
- Suffolk:[-73.9873,40.7185,'Suffolk Street','Mendel, 1922'],
- Beck:[-73.8968,40.8172,'Beck Street','Harry\u2019s family, 1934–48']};
-const ROUTES=[
- {id:'mendel',c:'#4a5a72',d:1,s:['Rozan','Hamburg','NY'],lab:'Mendel, 1907'},
- {id:'war',c:'#c2321c',d:1,s:['Rozan','Omsk'],lab:'East to Omsk, about 1915 (route unknown)'},
- {id:'hinda',c:'#2457a6',s:['Omsk','Southampton','NY'],lab:'Hinda and Herman, 1923'},
- {id:'harry',c:'#b07510',s:['Omsk','Minsk','Riga','Liverpool','NY'],lab:'Harry, Bella and the children, 1923–28'}];
-const RI=Object.fromEntries(ROUTES.map((r,i)=>[r.id,i]));
-const arc=(a,b)=>{const f=d3.geoInterpolate(a,b),n=64;return d3.range(n+1).map(i=>f(i/n))};
-const routeCoords=r=>r.s.slice(1).flatMap((k,i)=>arc(PL[r.s[i]].slice(0,2),PL[k].slice(0,2)).slice(i?1:0));
-// each step: what to frame, which routes are drawn (current bright, earlier faint), which pins
-const STEPS={
- all:{fit:['mendel','war','hinda','harry'],trail:3,cur:['mendel','war','hinda','harry'],cap:'The whole journey, 1907–1928',pins:['Rozan','Omsk','Minsk','NY']},
- rozan:{place:'Rozan',z:7,trail:-1,cap:'Różan, on the Narew, about 75 km north of Warsaw'},
- 'mendel-route':{fit:['mendel'],trail:0,cur:['mendel'],cap:'1907: Mendel sails from Hamburg to New York',pins:['Rozan','Hamburg','NY']},
- suffolk:{place:'Suffolk',z:15,trail:0,cap:'Suffolk Street on the Lower East Side, Mendel\u2019s address in 1922'},
- 'war-route':{fit:['war'],trail:1,cur:['war'],cap:'About 1915: from the Narew front to Omsk, about 3,000 km east',pins:['Rozan','Omsk']},
- omsk:{place:'Omsk',z:7,trail:1,cap:'Omsk, where the Om meets the Irtysh, Western Siberia'},
- 'hinda-route':{fit:['hinda'],trail:2,cur:['hinda'],cap:'1923: Hinda and Herman leave Omsk for New York',pins:['Omsk','Southampton','NY']},
- minsk:{place:'Minsk',z:7,trail:2,cap:'Minsk, the family\u2019s last home before America'},
- riga:{place:'Riga',z:12,trail:2,cap:'Riga, Latvia: the US consulate that issued the family\u2019s visas'},
- 'harry-route':{fit:['harry'],trail:3,cur:['harry'],cap:'1928: Minsk to Riga, Liverpool and New York',pins:['Omsk','Minsk','Riga','Liverpool','NY']},
- beck:{place:'Beck',z:15,trail:3,cap:'Beck Street in the Longwood section of the Bronx'}};
-const ORDER=Object.keys(STEPS);
-let map=null,markers=[],ready=false,want='all';
-function setCap(key){
- const st=STEPS[key],n=ORDER.indexOf(key)+1;
- const rs=(st.cur||[]).map(id=>ROUTES[RI[id]]);
- $('mcap').innerHTML=`<b>${st.cap}</b>`+rs.map(r=>`<span class="${r.d?'d':''}" style="--c:${r.c}">${r.lab}</span>`).join('')+`<em class="stepn">Map ${n} of ${ORDER.length}</em>`;
+const yr=s=>(String(s||'').match(/1[5-9]\d\d|20\d\d/g)||[]).pop()||'';
+const nm=id=>id===ROOT?'Dan':P[id]?.l?'Living':P[id]?.n||'?';
+const years=p=>!p||p.l?'':(yr(p.b)||yr(p.d))?`${yr(p.b)||'?'}–${yr(p.d)}`:'';
+const place=p=>!p||p.l?'':(p.bp||'').split(',').slice(0,1).join('');
+const parents=id=>{const p=P[id];const f=p&&F[p.c[0]];return {h:f?.h||null,w:f?.w||null,fam:!!f}};
+function tagLines(){
+ const walk=(x,l)=>{if(!x||LINEOF[x])return;LINEOF[x]=l;const q=parents(x);walk(q.h,l);walk(q.w,l)};
+ Object.entries(GRAND).forEach(([x,l])=>l&&walk(x,l));
+ Object.assign(LINEOF,LINEFOR_GP);LINEOF.I242143095952='munz';
 }
-function bounds(ids){const b=new maplibregl.LngLatBounds();ids.forEach(id=>routeCoords(ROUTES[RI[id]]).forEach(c=>b.extend(c)));return b}
-function go(key){
- const st=STEPS[key];if(!st)return;want=key;setCap(key);
- if(!ready)return;
- const w=map.getContainer().clientWidth,pad=Math.min(70,w*.08);
- let cam;
- if(st.fit){cam=map.cameraForBounds(bounds(st.fit),{padding:pad});cam.zoom=Math.min(cam.zoom,5)}
- else cam={center:PL[st.place].slice(0,2),zoom:st.z-(w<500?0.6:0)};
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)map.jumpTo({...cam,bearing:0,pitch:0});
- else map.flyTo({...cam,bearing:0,pitch:0,speed:0.9,curve:1.5,maxDuration:5000,essential:true});
- ROUTES.forEach((r,i)=>map.setPaintProperty('r-'+r.id,'line-opacity',(st.cur||[]).includes(r.id)?1:i<=st.trail?0.3:0));
- markers.forEach(m=>m.remove());
- const pins=st.pins||[st.place];
- markers=pins.map(k=>{const e=document.createElement('div');const one=pins.length===1;e.className='mk'+(one?' big':'');e.innerHTML=`${PL[k][2]}${one&&PL[k][3]?`<small> · ${PL[k][3]}</small>`:''}`;return new maplibregl.Marker({element:e,anchor:'bottom',offset:[0,-4]}).setLngLat(PL[k].slice(0,2)).addTo(map)});
+const col=id=>`var(--${LINEOF[id]||'none'})`;
+// path from Dan up to an ancestor: array of ids, or null
+function pathTo(id){let found=null;const go=(x,acc)=>{if(found||!x)return;acc=[...acc,x];if(x===id){found=acc;return}const q=parents(x);go(q.h,acc);go(q.w,acc)};go(ROOT,[]);return found}
+function relation(id){
+ if(id===ROOT)return 'Dan';const path=pathTo(id);const p=P[id];if(!path)return '';
+ const k=path.length-1,f=p.s==='F',side=path.length>2?(path[1]===parents(ROOT).h?' on his father\u2019s side':' on his mother\u2019s side'):'';
+ const base=k===1?(f?'mother':'father'):(f?'grandmother':'grandfather');
+ const pre=k<=2?'':k===3?'great-':`${k-2}× great-`;
+ return `Dan\u2019s ${pre}${base}${side}`;
 }
-setCap('all');
-try{
- map=new maplibregl.Map({container:'smap',style:'https://tiles.openfreemap.org/styles/positron',attributionControl:{compact:true},center:[20,50],zoom:2,cooperativeGestures:true,dragRotate:false,pitchWithRotate:false});
- map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
- map.on('load',()=>{
-  map.getStyle().layers.forEach(l=>{if(l.type==='symbol'&&l.layout&&l.layout['text-field'])map.setLayoutProperty(l.id,'text-field',['coalesce',['get','name:en'],['get','name_en'],['get','name:latin'],['get','name']])});
-  map.getStyle().layers.filter(l=>/boundary/.test(l.id)&&l.type==='line').forEach(l=>{try{map.setPaintProperty(l.id,'line-color','#7a818c')}catch(e){}});
-  map.addSource('routes',{type:'geojson',data:{type:'FeatureCollection',features:ROUTES.map(r=>({type:'Feature',properties:{id:r.id},geometry:{type:'LineString',coordinates:routeCoords(r)}}))}});
-  ROUTES.forEach(r=>map.addLayer({id:'r-'+r.id,type:'line',source:'routes',filter:['==',['get','id'],r.id],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':r.c,'line-width':r.id==='harry'?4.5:3,'line-opacity':0,'line-opacity-transition':{duration:700},...(r.d?{'line-dasharray':[2,1.6]}:{})}}));
-  ready=true;
-  map.jumpTo(map.cameraForBounds(bounds(STEPS.all.fit),{padding:40}));
-  go(want);
+/* ---------- layout ---------- */
+function slots(){
+ const out=[];let row=[{id:focus,ghost:false}];
+ for(let k=0;k<=gens;k++){
+  row.forEach((s,i)=>s&&out.push({...s,k,i}));
+  if(k===gens)break;
+  const next=[];
+  row.forEach(s=>{
+   if(!s||s.ghost){next.push(null,null);return}
+   const q=parents(s.id);
+   next.push(q.h?{id:q.h}:{ghost:true,of:s.id,r:'father'}, q.w?{id:q.w}:{ghost:true,of:s.id,r:'mother'});
+  });
+  row=next;
+ }
+ return out;
+}
+function genLabel(k){
+ const path=pathTo(focus);
+ if(path){const g=path.length-1+k;if(g===0)return 'Dan';const t=g===1?'parents':g===2?'grandparents':g===3?'great-grandparents':`${g-2}× great-grandparents`;return 'Dan\u2019s '+t}
+ return k===0?nm(focus):k===1?'Parents':k===2?'Grandparents':'Great-grandparents';
+}
+function deeper(id,k){const q=parents(id);return (q.h||q.w)&&k===gens}
+function draw(){
+ const st=$('stage'),vw=document.documentElement.clientWidth,W=vw-(vw>760&&!$('drawer').hidden?380:0),H=st.clientHeight,gut=W<760?0:136,gap=W<760?3:5;
+ let S0=slots();const top=Math.max(...S0.map(s=>s.k));const G=Math.min(gens,top);
+ const rowH=Math.max(64,(H-16)/(G+1));
+ st.style.setProperty('--gut',gut+'px');
+ const S=S0,seen=new Map(),keep=new Set();
+ // era labels
+ $('rows').innerHTML=gut?Array.from({length:G+1},(_,k)=>{const ys=S.filter(s=>s.k===k&&!s.ghost).map(s=>+yr(P[s.id]?.b)).filter(Boolean).sort();const m=ys.length?ys[ys.length>>1]:0;return `<div class="era" style="top:${H-8-(k+1)*rowH}px;height:${rowH}px"><b>${genLabel(k)}</b>${m?`born about ${Math.floor(m/10)*10}s`:''}</div>`}).join(''):'';
+ S.forEach(s=>{
+  let key=s.ghost?`g-${s.of}-${s.r}`:s.id;
+  const n=(seen.get(key)||0)+1;seen.set(key,n);if(n>1)key+='#'+n;
+  keep.add(key);
+  const w=(W-gut)/(2**s.k),x=gut+s.i*w+gap/2,y=H-8-(s.k+1)*rowH+gap/2;
+  let el=els.get(key),fresh=!el;
+  if(fresh){el=document.createElement(s.ghost?'div':'button');el.className='blk';el.dataset.key=key;if(!s.ghost)el.dataset.id=s.id;st.appendChild(el);els.set(key,el);el.classList.add('out')}
+  const p=P[s.id];
+  el.style.setProperty('--c',s.ghost?'#55607a':col(s.id));
+  el.className='blk'+(s.ghost?' ghost':'')+(s.k===0?' focus':'')+((w-gap)<120&&s.k>0?' narrow':'')+(fresh?' out':'');
+  if(s.ghost)el.innerHTML=(w-gap)<120?'<span class="n">Not found yet</span>':`<span class="n">Not found yet</span><span class="y">${esc(s.r)} of ${esc(nm(s.of))}</span>`;
+  else el.innerHTML=`<span class="n">${esc(nm(s.id))}${CH[s.id]&&(w-gap)>=120?'<span class="ch">Story</span>':''}</span>${years(p)?`<span class="y">${esc(years(p))}</span>`:''}${place(p)&&rowH>90?`<span class="p">${esc(place(p))}</span>`:''}${s.k===0&&relation(s.id)&&s.id!==ROOT?`<span class="p" style="color:var(--c)">${esc(relation(s.id))}</span>`:''}${s.k===G&&(parents(s.id).h||parents(s.id).w)?`<span class="more">↑ more generations</span>`:''}`;
+  if(!s.ghost){el.setAttribute('aria-label',`${nm(s.id)} ${years(p)}${s.k===0?', in focus':''}`)}
+  Object.assign(el.style,{left:x+'px',top:y+'px',width:(w-gap)+'px',height:(rowH-gap)+'px'});
+  if(fresh)requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.remove('out')));
  });
-}catch(e){$('smap').textContent='The map could not load in this browser.'}
-const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.target.dataset.stop!==want)go(e.target.dataset.stop)})},{rootMargin:'-48% 0px -48% 0px'});
-document.querySelectorAll('[data-stop]').forEach(el=>io.observe(el));
-
-
+ els.forEach((el,key)=>{if(!keep.has(key)){el.classList.add('out');els.delete(key);setTimeout(()=>el.remove(),400)}});
+ crumbs();
+}
+function crumbs(){
+ const path=pathTo(focus)||[ROOT,focus];
+ $('crumbs').innerHTML=path.map((id,i)=>`${i?'<span>›</span>':''}<button data-id="${id}" ${id===focus?'aria-current="true"':''}>${esc(nm(id))}</button>`).join('');
+}
+function setFocus(id,{open=true,push=true}={}){
+ if(!P[id])return;focus=id;draw();if(open)openDrawer(id);
+ if(push)history.replaceState(null,'','#'+id);
+}
+/* ---------- drawer ---------- */
+function openDrawer(id){
+ const p=P[id],d=$('drawer');sel=id;
+ const q=parents(id),fams=(p.f||[]).map(f=>F[f]).filter(Boolean);
+ const sib=(p.c||[]).flatMap(f=>F[f]?.k||[]).filter(x=>x!==id);
+ const sp=fams.map(f=>f.h===id?f.w:f.h).filter(Boolean),kids=fams.flatMap(f=>f.k);
+ const chip=x=>`<button data-id="${x}">${esc(nm(x))}${years(P[x])?`<small>${esc(years(P[x]))}</small>`:''}</button>`;
+ const grp=(t,a)=>a.length?`<h3>${t}</h3><div class="fam">${a.map(chip).join('')}</div>`:'';
+ const facts=id===ROOT||p.l?'<p style="color:var(--soft)">Details of living people are kept private.</p>':`<dl>${[['Born',[p.b,p.bp].filter(Boolean).join(', ')],['Died',[p.d,p.dp].filter(Boolean).join(', ')],['Married',fams.map(f=>f.m).filter(Boolean).join('; ')]].filter(r=>r[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')||'<dd style="grid-column:1/-1;color:var(--soft)">No dates recorded yet.</dd>'}</dl>`;
+ d.style.setProperty('--c',col(id));
+ d.innerHTML=`<button class="x" aria-label="Close">×</button><h2>${esc(nm(id))}</h2><div class="rel">${esc(relation(id))}</div>${facts}${CORR[id]?`<div class="note">${esc(CORR[id])}</div>`:''}${CH[id]?`<a class="chap" href="${CH[id]}">Read their story in the Plonchak chapter →</a>`:''}${id!==focus?`<button class="act" data-focus="${id}">Show their ancestors</button>`:''}${grp('Parents',[q.h,q.w].filter(Boolean))}${grp(sp.length>1?'Spouses':'Spouse',sp)}${grp('Brothers and sisters',sib)}${grp('Children',kids)}`;
+ d.hidden=false;draw();setTimeout(draw,380);
+}
+$('drawer').addEventListener('click',e=>{
+ if(e.target.closest('.x')){$('drawer').hidden=true;setTimeout(draw,360);return}
+ const f=e.target.closest('[data-focus]');if(f){setFocus(f.dataset.focus);return}
+ const b=e.target.closest('[data-id]');if(b){const id=b.dataset.id;pathTo(id)||parents(id).h||parents(id).w?setFocus(id):openDrawer(id)}
+});
+/* ---------- controls ---------- */
+$('stage').addEventListener('click',e=>{const b=e.target.closest('.blk[data-id]');if(!b)return;const id=b.dataset.id;if(id===focus)openDrawer(id);else setFocus(id)});
+$('stage').addEventListener('mouseover',e=>{const b=e.target.closest('.blk[data-id]');els.forEach(el=>el.classList.remove('dim'));if(!b)return;
+ // light the hovered block, its ancestors above, and the line down to the focus
+ const hk=b.dataset.key,box=b.getBoundingClientRect();
+ els.forEach(el=>{const r=el.getBoundingClientRect();const above=r.top<=box.top+1&&r.left>=box.left-1&&r.right<=box.right+1;const below=r.top>=box.top-1&&r.left<=box.left+1&&r.right>=box.right-1;if(!(above||below))el.classList.add('dim')})});
+$('stage').addEventListener('mouseleave',()=>els.forEach(el=>el.classList.remove('dim')));
+$('crumbs').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)setFocus(b.dataset.id)});
+$('gens').innerHTML=[2,3,4,5,6].map(n=>`<button data-n="${n}" aria-pressed="${n===gens}" aria-label="${n} generations">${n}</button>`).join('');
+function setGens(n){gens=Math.max(1,Math.min(6,n));document.querySelectorAll('#gens button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===gens));draw()}
+$('gens').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)setGens(+b.dataset.n)});
+$('lines').innerHTML=LINES.map(l=>`<button class="lb" style="--c:var(--${l.k})" data-id="${l.g}">${l.n}</button>`).join('');
+$('lines').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)setFocus(b.dataset.id)});
+// pinch (ctrl+wheel on trackpads): zoom in = dive into the block under the pointer, zoom out = step back toward Dan
+let wheelAcc=0,wheelT=0;
+$('stage').addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();wheelAcc+=e.deltaY;clearTimeout(wheelT);wheelT=setTimeout(()=>{wheelAcc=0},250);
+ if(wheelAcc<-60){wheelAcc=-1e9;const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('.blk[data-id]');if(b&&b.dataset.id!==focus)setFocus(b.dataset.id,{open:false})}
+ else if(wheelAcc>60){wheelAcc=1e9;stepDown()}},{passive:false});
+// touch pinch
+let pd=0;$('stage').addEventListener('touchmove',e=>{if(e.touches.length!==2)return;const[a,b]=e.touches;const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(!pd){pd=d;return}
+ if(d-pd>70){pd=d;const mx=(a.clientX+b.clientX)/2,my=(a.clientY+b.clientY)/2;const el=document.elementFromPoint(mx,my)?.closest('.blk[data-id]');if(el&&el.dataset.id!==focus)setFocus(el.dataset.id,{open:false})}
+ else if(pd-d>70){pd=d;stepDown()}},{passive:true});
+$('stage').addEventListener('touchend',()=>pd=0);
+function stepDown(){const path=pathTo(focus);if(path&&path.length>1)setFocus(path[path.length-2],{open:false})}
+// keyboard: up = father (or mother), shift+up = mother, down = toward Dan, left/right within a row
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input'))return;
+ if(e.key==='Escape'){$('drawer').hidden=true;setTimeout(draw,360);return}
+ const cur=document.activeElement?.closest?.('.blk[data-id]');
+ if(e.key==='ArrowUp'){const q=parents(cur?cur.dataset.id:focus);const t=e.shiftKey?q.w||q.h:q.h||q.w;if(t){e.preventDefault();setFocus(t,{open:false});requestAnimationFrame(()=>[...els.values()].find(el=>el.dataset.id===t)?.focus())}}
+ if(e.key==='ArrowDown'){e.preventDefault();stepDown();requestAnimationFrame(()=>[...els.values()].find(el=>el.dataset.id===focus)?.focus())}
+ if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&cur){const r=cur.getBoundingClientRect();const row=[...els.values()].filter(el=>el.dataset.id&&Math.abs(el.getBoundingClientRect().top-r.top)<4).sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left);const i=row.indexOf(cur);const t=row[i+(e.key==='ArrowRight'?1:-1)];if(t){e.preventDefault();t.focus()}}
+ if(e.key==='+'||e.key==='=')setGens(gens+1);if(e.key==='-')setGens(gens-1);
+});
+// search
+$('q').addEventListener('input',()=>{const t=$('q').value.trim().toLowerCase();const h=$('hits');if(t.length<2){h.style.display='none';return}
+ const r=Object.entries(P).filter(([k,v])=>!v.l&&v.n.toLowerCase().includes(t)).slice(0,20);
+ h.innerHTML=r.length?r.map(([k,v])=>`<button data-id="${k}">${esc(v.n)}<small>${esc(years(v))} ${esc(relation(k))}</small></button>`).join(''):'<div style="padding:10px;color:var(--soft)">No one by that name</div>';h.style.display='block'});
+$('hits').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;$('hits').style.display='none';$('q').value='';const id=b.dataset.id;pathTo(id)||parents(id).h||parents(id).w?setFocus(id):openDrawer(id)});
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(P[id]&&id!==focus)setFocus(id,{push:false})});
+new ResizeObserver(()=>draw()).observe($('stage'));
+fetch('people.json').then(r=>r.json()).then(d=>{P=d.p;F=d.f;tagLines();const h=location.hash.slice(1);if(P[h]){focus=h;draw();openDrawer(h)}else draw()});
 }
 </script>
 </body>

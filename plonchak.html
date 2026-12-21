@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Plonchak line · Munz family history</title>
+<meta name="description" content="A family history website prototype: a branching pedigree chart of four family lines that lights up a branch on hover, an explorable family tree where you click any person to move up to their parents or down to their children, and a long illustrated chapter telling one family line's migration story with a map, a two-lane timeline of family and world events, and confidence labels on every claim. Looks like a long-read magazine feature on a deep ink-blue map.">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10161f);--ink:light-dark(#16181d,#e9ecf1);--soft:light-dark(#5b616d,#a3abb8);--rule:light-dark(#e3e5ea,#273140);--panel:light-dark(#f4f5f7,#17202c);--deep:#121c2b;--land:#2a3a50;--land2:#344862;--sea:#0d1622;--red:light-dark(#d23a22,#ff6a4d);--hot:#ff6a4d;--rec:light-dark(#1f6f4a,#6fd3a0);--idx:light-dark(#2457a6,#86b2ff);--prob:light-dark(#8a5a00,#f2c262);--gss:light-dark(#8a3d8f,#e4a2e8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Newsreader",Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:"Newsreader",Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .4em}
+h1{font-size:clamp(34px,5.4vw,54px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:22px}
+a{color:inherit}
+.ui,nav,button,.tag,.lbl,figcaption,.small,table{font-family:"Instrument Sans",system-ui,sans-serif}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.read{max-width:680px}
+nav{position:sticky;top:0;z-index:5;background:var(--deep);color:#e9ecf1;display:flex;gap:4px 18px;align-items:center;padding:10px max(5vw,16px);overflow-x:auto;white-space:nowrap;font-size:15px}
+nav b{font-family:"Newsreader",serif;font-size:19px;margin-right:12px}
+nav b,nav a{flex:none}
+nav a{text-decoration:none;opacity:.8;padding:8px 0}nav a:hover,nav a:focus-visible{opacity:1;text-decoration:underline}
+.proto{background:var(--hot);color:#16181d;font-size:14px;padding:8px max(5vw,16px)}
+/* hero */
+.hero{background:var(--deep);color:#e9ecf1;padding-top:clamp(20px,3vw,40px)}
+.hero p{color:#c3cad6;max-width:640px;font-size:18px}
+.hero .kick{font-family:"Instrument Sans",sans-serif;color:var(--hot);font-size:15px;margin-bottom:10px}
+#map{width:100%;height:clamp(300px,46vw,520px);display:block;margin-top:8px}
+#map text{font-family:"Instrument Sans",sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:#c3cad6;margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:22px;height:0;border-top:3px solid var(--c);vertical-align:middle;margin-right:7px}
+.legend span.d::before{border-top-style:dashed}
+.big{font-size:clamp(32px,4.6vw,48px)}
+/* lineage */
+.lin{background:var(--deep);color:#e9ecf1}
+.lin h1{max-width:900px}
+.lin .lede{color:#c3cad6;max-width:660px;font-size:18px;margin:0 0 14px}
+.lines{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.lb{font:600 14.5px "Instrument Sans",sans-serif;background:transparent;color:#e9ecf1;border:1.5px solid var(--c);border-radius:99px;padding:8px 14px;min-height:44px;cursor:pointer}
+.lb::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:8px}
+.lb[aria-pressed=true]{background:var(--c);color:#121c2b}
+.lb:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.tw{position:relative}
+@media(min-width:1000px){.pane{position:absolute!important;left:14px;bottom:14px;width:300px;z-index:2;max-height:400px;overflow:auto}}
+@media(max-width:999px){.pane{position:static!important;margin-top:14px}}
+.tscroll{overflow-x:auto;border-radius:6px;background:#0d1622}
+#lt{display:block}
+#lt text{font-family:"Instrument Sans",sans-serif}
+#lt .lk{fill:none;stroke-width:2;transition:opacity .2s,stroke-width .2s}
+#lt .nd{cursor:pointer}
+#lt .nd circle{transition:r .2s}
+#lt.on .lk,#lt.on .nd{opacity:.18}
+#lt.on .lk.hi,#lt.on .nd.hi{opacity:1}
+#lt.on .lk.hi{stroke-width:3.5}
+#lt .nd.sel circle{stroke:#fff;stroke-width:2.5}
+.pane{background:#1a2638;border-radius:6px;padding:16px 18px;font-family:"Instrument Sans",sans-serif;font-size:15px;position:sticky;top:64px}
+.pane h3{font-family:"Newsreader",serif;font-size:24px;margin:0 0 4px}
+.pane .ln{font-size:13.5px;font-weight:600;margin-bottom:10px}
+.pane dl{margin:0 0 12px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px}.pane dt{color:#9aa4b4}.pane dd{margin:0}
+.pane a,.pane button.lnk{display:block;color:var(--hot);font:600 15px "Instrument Sans",sans-serif;background:none;border:0;padding:8px 0;text-align:left;cursor:pointer;text-decoration:underline}
+.pane p{color:#c3cad6;margin:0 0 8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:22px}
+.lc{border-top:4px solid var(--c);background:#1a2638;border-radius:0 0 6px 6px;padding:14px 16px;font-family:"Instrument Sans",sans-serif;font-size:15px;color:#c3cad6}
+.lc h3{font-family:"Newsreader",serif;color:#fff;font-size:22px;margin-bottom:4px}
+.lc .rt{color:#fff;font-weight:600;margin-bottom:6px}
+.lc a{color:var(--c);font-weight:600}
+.lc .soon{color:#8793a5}
+/* tags */
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:1px 7px;border-radius:99px;border:1.5px solid currentColor;vertical-align:2px;margin:0 2px;line-height:1.5;white-space:nowrap}
+.t-rec{color:var(--rec)}.t-idx{color:var(--idx)}.t-prob{color:var(--prob)}.t-gss{color:var(--gss)}.t-ctx{color:var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--soft);align-items:center}
+/* chapter */
+.chapter{display:grid;grid-template-columns:minmax(0,680px) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.chapter section{margin-bottom:44px}
+.when{font-family:"Instrument Sans",sans-serif;font-size:15px;color:var(--red);font-weight:600;margin-bottom:4px}
+aside.ctx{background:var(--panel);border-radius:6px;padding:16px 18px;font-size:15.5px;line-height:1.5;margin:18px 0}
+aside.ctx .lbl{font-size:13px;color:var(--soft);font-weight:600;display:block;margin-bottom:4px}
+.mapcol{position:sticky;top:56px;height:calc(100vh - 76px);display:flex;flex-direction:column;gap:8px}
+#smap{flex:1;border-radius:8px;overflow:hidden;background:#0d1622}
+.mcap{font-size:14px;color:var(--soft);display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.mcap b{color:var(--ink)}
+.mcap span::before{content:"";display:inline-block;width:18px;border-top:3px solid var(--c);vertical-align:middle;margin-right:6px}
+.mcap span.d::before{border-top-style:dashed}
+.chapter{grid-template-columns:minmax(0,600px) minmax(0,1fr)!important}
+.chapter section{min-height:70vh}
+@media(max-width:900px){.chapter{grid-template-columns:minmax(0,1fr)!important}.mapcol{order:-1;top:48px;height:44vh;z-index:3;background:var(--bg);padding-bottom:6px}.chapter section{min-height:0}}
+figure.ph{margin:20px 0}
+figure.ph img{width:100%;border-radius:6px;display:block}
+figure.ph figcaption{font-size:13.5px;color:var(--soft);margin-top:6px;line-height:1.4}
+.mk{font:600 13px "Instrument Sans",sans-serif;color:#fff;background:#121c2bee;border:1.5px solid #b07510;border-radius:99px;padding:3px 9px;white-space:nowrap;pointer-events:none}
+.mk.big{font-size:15px;background:#c2321c;border-color:#fff}
+.maplibregl-ctrl-attrib{font-size:11px}
+.mk small{font-weight:400;font-size:13px}
+.stepn{font-style:normal;margin-left:auto;font-size:13px}
+.chapter section{min-height:0!important;margin-bottom:56px}
+blockquote{margin:16px 0;padding-left:16px;border-left:3px solid var(--red);font-style:italic}
+/* people strip */
+#strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.gen{display:flex;flex-wrap:wrap;gap:8px;align-content:start}
+.gen .lbl{width:100%;font-size:13px;color:var(--soft)}
+.pc{font:inherit;font-family:"Instrument Sans",sans-serif;text-align:left;background:var(--bg);color:var(--ink);border:1.5px solid var(--rule);border-radius:6px;padding:8px 10px;min-height:44px;cursor:pointer;font-size:14.5px;line-height:1.3}
+.pc small{display:block;color:var(--soft);font-size:13px}
+.pc:hover,.pc:focus-visible{border-color:var(--red);outline:none}
+.pc.dan{border-color:var(--red)}
+/* timeline */
+.tl{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr);gap:0 18px;font-size:15.5px;line-height:1.45}
+.tl .hd{font-family:"Instrument Sans",sans-serif;font-weight:600;font-size:14px;color:var(--soft);padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.tl .y{font-family:"Instrument Sans",sans-serif;font-weight:600;color:var(--red);padding:10px 0;border-bottom:1px solid var(--rule)}
+.tl .c{padding:10px 0;border-bottom:1px solid var(--rule)}
+.tl .w{color:var(--soft)}
+@media(max-width:600px){.tl{grid-template-columns:48px minmax(0,1fr);}.tl .hd.w{display:none}.tl .c.w{grid-column:2;padding-top:0;font-size:14.5px}.tl .c.w:not(:empty)::before{content:"World: ";font-weight:600}.tl .c.f{border-bottom:0}.tl .y.dup{border-bottom:1px solid var(--rule)}}
+/* explorer */
+#tree{background:var(--panel)}
+.ex{display:grid;gap:14px;justify-items:center;text-align:center}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.row .lbl{width:100%;font-size:13px;color:var(--soft)}
+.focus{background:var(--deep);color:#e9ecf1;border-radius:8px;padding:18px 22px;max-width:520px;width:100%;text-align:left}
+.focus h3{margin:0 0 6px;font-size:26px}
+.focus dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;font-family:"Instrument Sans",sans-serif;font-size:15px}
+.focus dt{color:#9aa4b4}.focus dd{margin:0}
+.focus .note{font-family:"Instrument Sans",sans-serif;font-size:14px;color:#ffb3a3;margin-top:10px}
+.focus a{color:var(--hot)}
+.arrow{color:var(--soft);font-size:20px;line-height:1}
+.searchrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:18px}
+#q{font:16px "Instrument Sans",sans-serif;padding:10px 12px;border:1.5px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);width:min(360px,100%);min-height:44px}
+#q:focus-visible{outline:2px solid var(--red)}
+#hits{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+.btn{font:600 15px "Instrument Sans",sans-serif;background:transparent;color:var(--ink);border:1.5px solid var(--ink);border-radius:6px;padding:9px 14px;min-height:44px;cursor:pointer}
+.btn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+/* open questions + how */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px 40px}
+.q{border-top:2px solid var(--ink);padding-top:10px}
+.q h3{font-size:19px;margin-bottom:4px}.q p{margin:0;font-size:16px;color:var(--soft)}
+.how{background:var(--deep);color:#e9ecf1}
+.how p,.how li{color:#c3cad6}
+.how ol{padding-left:20px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin-top:18px}
+.steps div{border-top:3px solid var(--hot);padding-top:10px;font-family:"Instrument Sans",sans-serif;font-size:15px}
+.steps b{display:block;color:#fff;font-size:16px;margin-bottom:4px}
+@media (prefers-reduced-motion:no-preference){.route{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 2.4s ease-out forwards}.route.d{animation:none;stroke-dasharray:5 6;stroke-dashoffset:0}@keyframes draw{to{stroke-dashoffset:0}}}
+</style>
+</head>
+<body>
+<nav class="ui" aria-label="Site"><b><a href="index.html" style="opacity:1;text-decoration:none">The Munz family</a></b><a href="index.html">Family tree</a><a href="#plonchak">Plonchak chapter</a><a href="#timeline">Timeline</a><a href="#people">People</a><a href="#open">Still looking</a><a href="#how">How this works</a></nav>
+<div class="proto ui">Draft, 21 Dec 2026: one chapter of four so far. The Munz, Wilder and Kirschner/Prince chapters are coming.</div>
+
+
+<header class="hero band" id="plonchak" style="border-top:1px solid #273140">
+ <div class="wrap">
+  <div class="kick">Chapter · Dan's mother's mother's family</div>
+  <h2 class="big">The Plonchak line: from Różan to New York via Omsk and Minsk, 1907–1928</h2>
+  <p>Twenty-one years separate Mendel Plonchak's sailing in 1907 from the day his son Harry's family stepped off the <i>Scythia</i> in 1928. In between, the First World War took the family about 3,000 km east to Omsk in Siberia, where Rose Ann (Dan's Nana) was born in 1920.</p>
+ </div>
+</header>
+
+<div class="band">
+ <div class="wrap chapter">
+  <article>
+   <div class="key ui" data-stop="all" style="margin-bottom:28px;min-height:40vh;align-content:start"><span>How sure we are:</span><span class="tag t-rec">Record</span> read on the original <span class="tag t-idx">Index</span> from an index entry <span class="tag t-prob">Likely</span> strong but unproven <span class="tag t-gss">Guess</span> a reasoned inference <span class="tag t-ctx">History</span> what was happening around them</div>
+
+   <section id="s-origins">
+    <div class="when">Before 1907</div>
+    <h2 data-stop="rozan">Origins in Różan</h2>
+    <p>Różan sits on the Narew River about 55 km southwest of Łomża. In the years the Plonchaks lived there it was part of the Russian Empire, in Maków district of Łomża province, and much of the town was Jewish. The family called themselves Ruzaner: when Mendel died in New York he was buried in the plot of the Różan landsmanshaft at Mount Judah Cemetery. <span class="tag t-rec">Record</span></p>
+    <p>Mendel's parents were Hersh (Harry) Plonchak and Sarah Gittel. <span class="tag t-idx">Index</span> Mendel was born on 2 September 1868 and married Hinda-Lea, born 1 October 1878; their sons were Hersh (Harry), Yankel (Jake) and Chaim-David (Herman). <span class="tag t-rec">Record</span> Mendel's older brother Israel was a watchmaker. <span class="tag t-prob">Likely</span></p>
+   <figure class="ph"><img src="https://upload.wikimedia.org/wikipedia/commons/8/80/Wej%C5%9Bcie_2_pp_LP_do_R%C3%B3%C5%BCan%2C_1916.jpg" alt="Soldiers marching into Różan along a street of low houses, 1916" loading="lazy"><figcaption>Różan in November 1916, as a regiment of the Polish Legions marched in, a year after the fighting. Unknown photographer, public domain, via Wikimedia Commons. <a href="https://commons.wikimedia.org/wiki/File:Wej%C5%9Bcie_2_pp_LP_do_R%C3%B3%C5%BCan,_1916.jpg">Source</a>.</figcaption></figure>
+   </section>
+
+   <section id="s-mendel">
+    <div class="when">1907–1908</div>
+    <h2 data-stop="mendel-route">Mendel emigrates to New York</h2>
+<figure class="ph"><img src="https://upload.wikimedia.org/wikipedia/commons/5/50/USS_Kaiserin_Auguste_Victoria.jpg" alt="The ocean liner Kaiserin Auguste Victoria" loading="lazy"><figcaption>The <i>Kaiserin Auguste Victoria</i>, the Hamburg-America liner Mendel sailed on in 1907, pictured in 1919 when the US Navy used her as a troop transport. Public domain, via Wikimedia Commons. <a href="https://commons.wikimedia.org/wiki/File:USS_Kaiserin_Auguste_Victoria.jpg">Source</a>.</figcaption></figure>
+    <p>In November 1907 Mendel sailed from Hamburg on the <i>Kaiserin Auguste Victoria</i> and landed in New York on the 8th. He left Hinda and the three boys behind, the usual pattern: the man went ahead, earned, and sent for the family. <span class="tag t-rec">Record</span> His brother Israel followed in July 1908, leaving his wife Frume "in Rusan" and heading for "brother Mendel Plonczak". <span class="tag t-rec">Record</span></p>
+    <aside class="ctx"><span class="lbl">History</span>Between 1881 and 1914 about two million Jews left Eastern Europe, most of them for the United States. The pogroms of 1903–06 and the failed revolution of 1905 drove a new surge just before Mendel left.</aside>
+    <p data-stop="suffolk">Mendel peddled in Brooklyn and later lived on Suffolk Street and Monroe Street on the Lower East Side. Hinda would not join him for sixteen years.</p>
+   </section>
+
+   <section id="s-war">
+    <div class="when">1915</div>
+    <h2 data-stop="war-route">The war takes the family east to Omsk</h2>
+<figure class="ph"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Eerste_Wereldoorlog_het_totaal_door_de_Duitsers_verwoeste_dorp_R%C3%B3zan_in_Polen%2C_SFA022802277.jpg/1280px-Eerste_Wereldoorlog_het_totaal_door_de_Duitsers_verwoeste_dorp_R%C3%B3zan_in_Polen%2C_SFA022802277.jpg" alt="Ruined buildings in Różan in 1915" loading="lazy"><figcaption>Różan after the 1915 fighting. The original caption says correspondents following the German advance "found there only ruins and children". Photo by Robert Sennecke, 1915, public domain, via Wikimedia Commons. <a href="https://commons.wikimedia.org/wiki/File:Eerste_Wereldoorlog_het_totaal_door_de_Duitsers_verwoeste_dorp_R%C3%B3zan_in_Polen,_SFA022802277.jpg">Source</a>.</figcaption></figure>
+    <p>Nobody in the family wrote down how they reached Siberia. What the records show is that by 1918 Harry was in <b>Omsk</b>, 3,000 km east of Różan, and that his first three children were born there. <span class="tag t-rec">Record</span></p>
+    <aside class="ctx"><span class="lbl">History</span>In July 1915 the German army's Narew offensive broke through the Russian line on the Narew, with heavy fighting at Różan itself. As the Russian army retreated, its commanders expelled Jews from the front zone and swept millions of civilian refugees east into the Russian interior. Some were carried as far as Siberia.</aside>
+    <p>That retreat is the most likely reason the Plonchaks ended up in Omsk. <span class="tag t-gss">Guess</span> It would explain why a family from a small town in Poland turns up in the records of a Siberian city, and why so many of them were there together: Hinda, Harry, Herman, and Harry's future wife Bella.</p>
+   </section>
+
+   <section id="s-omsk">
+    <div class="when">1918–1923</div>
+    <h2 data-stop="omsk">Three children born in Omsk</h2>
+    <p>Harry married Bella Denda before July 1918. <span class="tag t-prob">Likely</span> Their son Samuel was born in Omsk in July 1918, Rose Ann on 1 April 1920 and Zelik (later Alexander) on 10 April 1922. <span class="tag t-rec">Record</span> Later papers give Minsk as Rose Ann's birthplace, but the 1928 ship's list, the only record made at the time, says Omsk for all three. <span class="tag t-prob">Likely</span></p>
+    <aside class="ctx"><span class="lbl">History</span>From November 1918 Omsk was the capital of Admiral Kolchak's White government; the Red Army took the city in November 1919. Rose Ann was born five months later, into the civil war's aftermath, typhus and hunger. The Treaty of Riga (1921) then let refugees from Polish lands apply to go home.</aside>
+    <p data-stop="hinda-route">The family began to leave in stages. Jake sailed from Danzig and reached New York in July 1921. <span class="tag t-rec">Record</span> In July 1923 Hinda and Herman left Omsk and landed at Ellis Island on the <i>Laconia</i>, going to "husband Mendel". The relative they named as left behind was "son Girsh", Harry. <span class="tag t-idx">Index</span></p>
+   </section>
+
+   <section id="s-minsk">
+    <div class="when">1923–1928</div>
+    <h2 data-stop="minsk">Minsk, visas in Riga, and the crossing</h2>
+    <p>Harry, Bella and the children did not follow straight away. By 1927 they were in <b>Minsk</b>, where their daughter Gertrude was born that December. <span class="tag t-idx">Index</span> Bella's mother, Toba Dende, lived in Minsk, which is the likeliest reason they settled there. <span class="tag t-rec">Record</span></p>
+    <aside class="ctx" data-stop="riga"><span class="lbl">History</span>The United States did not recognise the Soviet Union until 1933, so it had no consulate there. Soviet residents who wanted American visas had to get them at the US consulate in Riga, Latvia. The 1924 Immigration Act also set small quotas by country of birth, which made the wait long.</aside>
+    <p data-stop="harry-route">On 8 July 1928 the consulate in Riga issued visas 495–500 to Guirch, Beila, Solomon, Rosa, Zelik and Sarra Plontchak. Mendel paid their passage. They sailed from Liverpool on the Cunard liner <i>Scythia</i> and reached New York on 14 August 1928, headed for a family friend, Morris Chester, in Ferndale in the Catskills. <span class="tag t-rec">Record</span> Rose Ann was eight.</p>
+   </section>
+
+   <section id="s-bronx">
+    <div class="when">1928 onward</div>
+    <h2 data-stop="beck">Settling in the Bronx</h2>
+    <p>Mendel lived three more years and died in Manhattan on 15 October 1931. <span class="tag t-idx">Index</span> Harry's family settled in the Bronx; his citizenship papers put them on Beck Street in Longwood from 1934 to 1948. <span class="tag t-rec">Record</span></p>
+    <p>Down the same street, at 582 Beck Street, Anna Prince Kirschner's mother Pearl died in 1939. <span class="tag t-rec">Record</span> Anna's son Daniel David Kirschner married Rose Ann Plonchak. They were very probably neighbours first. <span class="tag t-gss">Guess</span></p>
+    <blockquote data-stop="all">Can you help? If anyone remembers how Nana and Grandpa Dan met, or stories about Omsk or the voyage, this is the place for them.</blockquote>
+   </section>
+  </article>
+
+  <div class="mapcol" aria-label="Map that follows the chapter">
+   <div id="smap"></div>
+   <div class="mcap ui" id="mcap" aria-live="polite"></div>
+  </div>
+ </div>
+</div>
+
+<div class="band" id="people" style="border-top:1px solid var(--rule)">
+ <div class="wrap">
+  <h2>People in this chapter</h2>
+  <p class="small ui" style="font-size:15px;color:var(--soft);margin-top:0">Tap a name to see them in the family tree.</p>
+  <div id="strip"></div>
+ </div>
+</div>
+
+<div class="band" id="timeline" style="border-top:1px solid var(--rule)">
+ <div class="wrap">
+  <h2>Timeline: family and world events</h2>
+  <div class="tl" id="tl"><div class="hd"></div><div class="hd">The Plonchaks</div><div class="hd w">Around them</div></div>
+ </div>
+</div>
+
+<div class="band" id="open">
+ <div class="wrap">
+  <h2>What we're still looking for</h2>
+  <div class="grid2">
+   <div class="q"><h3>How did the family reach Omsk?</h3><p>No record says when or how they left Różan. A refugee registration from 1915–17 would settle it.</p></div>
+   <div class="q"><h3>Where was Bella born?</h3><p>The ship's list says "Griddrowo". It may be Goworowo, 15 km from Różan, where another Denda was born.</p></div>
+   <div class="q"><h3>Harry's citizenship papers</h3><p>His three Bronx declarations (1934, 1943, 1948) aren't online. The Bronx County Clerk or USCIS holds them, perhaps with a photograph.</p></div>
+   <div class="q"><h3>Mendel's 1907 arrival</h3><p>The <i>Kaiserin Auguste Victoria</i> list hasn't turned up yet; his name is probably misspelled in the index.</p></div>
+  </div>
+ </div>
+</div>
+
+<footer class="how band" id="how">
+ <div class="wrap">
+  <h2>How this site works</h2>
+  <p class="read">Nothing here is typed in by hand twice. The site is rebuilt from the research files, so when a record is found or corrected, the next version picks it up.</p>
+  <div class="steps">
+   <div><b>The tree file</b>The family tree (GEDCOM) drives the explorer and every person's facts.</div>
+   <div><b>Chapters</b>Each family line has one written chapter, kept with the research notes.</div>
+   <div><b>Records</b>Every claim carries its confidence label; scans of records can be linked from each person.</div>
+   <div><b>New version</b>After each round of research, the site is rebuilt and the same link updates.</div>
+  </div>
+  <p class="small ui" style="font-size:13px;margin-top:24px">Map: OpenFreeMap, © OpenMapTiles, © OpenStreetMap contributors (modern borders). Photos: Wikimedia Commons, public domain. Historical notes are general history, not family records. Living people are not shown.</p>
+ </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+/* ---------- timeline ---------- */
+const TL=[
+ ['1868','Mendel born, 2 Sept, probably in Różan.',''],
+ ['1881','','Pogroms after Alexander II\u2019s murder start mass Jewish emigration from Russia.'],
+ ['1905','','Revolution and a new wave of pogroms in the Russian Empire.'],
+ ['1907','Mendel sails from Hamburg; lands in New York 8 Nov.',''],
+ ['1908','Mendel\u2019s brother Israel follows from Różan.',''],
+ ['1914','','First World War begins; Łomża province becomes a front line.'],
+ ['1915','Family likely flees or is expelled east (guess).','German Narew offensive; fighting at Różan. Russian army expels Jews from the front.'],
+ ['1917','','Russian Revolution.'],
+ ['1918','Samuel born in Omsk, July.','Omsk becomes Kolchak\u2019s White capital.'],
+ ['1919','','Red Army takes Omsk, November.'],
+ ['1920','Rose Ann born in Omsk, 1 April.','Polish\u2013Soviet War.'],
+ ['1921','Jake reaches New York via Danzig.','Treaty of Riga; refugees may return to Poland.'],
+ ['1922','Zelik (Alexander) born in Omsk. Mendel petitions for US citizenship.',''],
+ ['1923','Hinda and Herman leave Omsk; Ellis Island, 6 July.',''],
+ ['1924','','US Immigration Act sets strict quotas by birthplace.'],
+ ['1927','Gertrude born in Minsk, 20 Dec.',''],
+ ['1928','Visas at Riga, 8 July. <i>Scythia</i> reaches New York, 14 Aug.',''],
+ ['1931','Mendel dies in Manhattan, 15 Oct.',''],
+ ['1933','','US recognises the Soviet Union.'],
+ ['1934','Harry\u2019s family on Beck Street, Bronx.','']];
+$('tl').insertAdjacentHTML('beforeend',TL.map(([y,f,w])=>`<div class="y">${y}</div><div class="c f">${f}</div><div class="c w">${w}</div>`).join(''));
+
+/* ---------- people of the chapter ---------- */
+const GEN=[
+ ['Mendel\u2019s parents',[['I9000004','Hersh Plonchak',''],['I9000005','Sarah Gittel','']]],
+ ['First to America',[['I242142997970','Mendel (Max) Plonchak','1868 Różan? – 1931 Manhattan'],['I242142747247','Hinda-Lea Rosenberg','b. 1878 – 1944 New York'],['I9000006','Israel Plonchak','Mendel\u2019s brother, 1866–1941']]],
+ ['Mendel\u2019s sons and Bella',[['I242142744865','Harry (Hersh) Plonchak','b. 1892–96 Różan – 1973 Bronx'],['I242142744866','Bella Denda','1900 Poland – 1990 Bronx'],['I242142999333','Jake (Yankel)',''],['I242142999331','Herman David (Chaim-David)','']]],
+ ['Harry and Bella\u2019s children',[['I242142745051','Samuel','b. 1918 Omsk'],['I34175978782','Rose Ann (Nana)','1920 Omsk – 2003 Queens'],['I242142745049','Zelik / Alexander','b. 1922 Omsk'],['','Gertrude Sarah','b. 1927 Minsk · not yet in tree']]]];
+$('strip').innerHTML=GEN.map(([l,ps])=>`<div class="gen"><span class="lbl">${l}</span>${ps.map(([id,n,s])=>`<button class="pc${id==='I34175978782'?' dan':''}" ${id?`data-id="${id}"`:'disabled'}>${n}${s?`<small>${s}</small>`:''}</button>`).join('')}</div>`).join('');
+$('strip').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)location.href='index.html#'+b.dataset.id});
+
+/* ---------- story map ----------
+ Zoom rules (Dan, 21 Dec 2026, OSM zoom levels):
+   a place in the US where family lived or something happened: 15
+   a place outside the US where family lived: 7
+   a place outside the US where something happened (port, consulate, camp): 12
+   a journey: fit the whole route, never closer than 5
+ Every move: north up, no tilt, same steady speed (out, across, in).
+ A step changes when its paragraph crosses the middle of the screen. */
+const PL={
+ Rozan:[21.40,52.88,'Różan','home until about 1915'],
+ Hamburg:[9.97,53.54,'Hamburg','port, 1907'],
+ Omsk:[73.37,54.99,'Omsk','home, about 1915–1923'],
+ Minsk:[27.56,53.90,'Minsk','home, 1923–1928'],
+ Riga:[24.11,56.95,'Riga','US consulate, visas 1928'],
+ Liverpool:[-2.99,53.40,'Liverpool','port, 1928'],
+ Southampton:[-1.40,50.90,'Southampton','port, 1923'],
+ NY:[-74.01,40.70,'New York',''],
+ Suffolk:[-73.9873,40.7185,'Suffolk Street','Mendel, 1922'],
+ Beck:[-73.8968,40.8172,'Beck Street','Harry\u2019s family, 1934–48']};
+const ROUTES=[
+ {id:'mendel',c:'#4a5a72',d:1,s:['Rozan','Hamburg','NY'],lab:'Mendel, 1907'},
+ {id:'war',c:'#c2321c',d:1,s:['Rozan','Omsk'],lab:'East to Omsk, about 1915 (route unknown)'},
+ {id:'hinda',c:'#2457a6',s:['Omsk','Southampton','NY'],lab:'Hinda and Herman, 1923'},
+ {id:'harry',c:'#b07510',s:['Omsk','Minsk','Riga','Liverpool','NY'],lab:'Harry, Bella and the children, 1923–28'}];
+const RI=Object.fromEntries(ROUTES.map((r,i)=>[r.id,i]));
+const arc=(a,b)=>{const f=d3.geoInterpolate(a,b),n=64;return d3.range(n+1).map(i=>f(i/n))};
+const routeCoords=r=>r.s.slice(1).flatMap((k,i)=>arc(PL[r.s[i]].slice(0,2),PL[k].slice(0,2)).slice(i?1:0));
+// each step: what to frame, which routes are drawn (current bright, earlier faint), which pins
+const STEPS={
+ all:{fit:['mendel','war','hinda','harry'],trail:3,cur:['mendel','war','hinda','harry'],cap:'The whole journey, 1907–1928',pins:['Rozan','Omsk','Minsk','NY']},
+ rozan:{place:'Rozan',z:7,trail:-1,cap:'Różan, on the Narew, about 75 km north of Warsaw'},
+ 'mendel-route':{fit:['mendel'],trail:0,cur:['mendel'],cap:'1907: Mendel sails from Hamburg to New York',pins:['Rozan','Hamburg','NY']},
+ suffolk:{place:'Suffolk',z:15,trail:0,cap:'Suffolk Street on the Lower East Side, Mendel\u2019s address in 1922'},
+ 'war-route':{fit:['war'],trail:1,cur:['war'],cap:'About 1915: from the Narew front to Omsk, about 3,000 km east',pins:['Rozan','Omsk']},
+ omsk:{place:'Omsk',z:7,trail:1,cap:'Omsk, where the Om meets the Irtysh, Western Siberia'},
+ 'hinda-route':{fit:['hinda'],trail:2,cur:['hinda'],cap:'1923: Hinda and Herman leave Omsk for New York',pins:['Omsk','Southampton','NY']},
+ minsk:{place:'Minsk',z:7,trail:2,cap:'Minsk, the family\u2019s last home before America'},
+ riga:{place:'Riga',z:12,trail:2,cap:'Riga, Latvia: the US consulate that issued the family\u2019s visas'},
+ 'harry-route':{fit:['harry'],trail:3,cur:['harry'],cap:'1928: Minsk to Riga, Liverpool and New York',pins:['Omsk','Minsk','Riga','Liverpool','NY']},
+ beck:{place:'Beck',z:15,trail:3,cap:'Beck Street in the Longwood section of the Bronx'}};
+const ORDER=Object.keys(STEPS);
+let map=null,markers=[],ready=false,want='all';
+function setCap(key){
+ const st=STEPS[key],n=ORDER.indexOf(key)+1;
+ const rs=(st.cur||[]).map(id=>ROUTES[RI[id]]);
+ $('mcap').innerHTML=`<b>${st.cap}</b>`+rs.map(r=>`<span class="${r.d?'d':''}" style="--c:${r.c}">${r.lab}</span>`).join('')+`<em class="stepn">Map ${n} of ${ORDER.length}</em>`;
+}
+function bounds(ids){const b=new maplibregl.LngLatBounds();ids.forEach(id=>routeCoords(ROUTES[RI[id]]).forEach(c=>b.extend(c)));return b}
+function go(key){
+ const st=STEPS[key];if(!st)return;want=key;setCap(key);
+ if(!ready)return;
+ const w=map.getContainer().clientWidth,pad=Math.min(70,w*.08);
+ let cam;
+ if(st.fit){cam=map.cameraForBounds(bounds(st.fit),{padding:pad});cam.zoom=Math.min(cam.zoom,5)}
+ else cam={center:PL[st.place].slice(0,2),zoom:st.z-(w<500?0.6:0)};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)map.jumpTo({...cam,bearing:0,pitch:0});
+ else map.flyTo({...cam,bearing:0,pitch:0,speed:0.9,curve:1.5,maxDuration:5000,essential:true});
+ ROUTES.forEach((r,i)=>map.setPaintProperty('r-'+r.id,'line-opacity',(st.cur||[]).includes(r.id)?1:i<=st.trail?0.3:0));
+ markers.forEach(m=>m.remove());
+ const pins=st.pins||[st.place];
+ markers=pins.map(k=>{const e=document.createElement('div');const one=pins.length===1;e.className='mk'+(one?' big':'');e.innerHTML=`${PL[k][2]}${one&&PL[k][3]?`<small> · ${PL[k][3]}</small>`:''}`;return new maplibregl.Marker({element:e,anchor:'bottom',offset:[0,-4]}).setLngLat(PL[k].slice(0,2)).addTo(map)});
+}
+setCap('all');
+try{
+ map=new maplibregl.Map({container:'smap',style:'https://tiles.openfreemap.org/styles/positron',attributionControl:{compact:true},center:[20,50],zoom:2,cooperativeGestures:true,dragRotate:false,pitchWithRotate:false});
+ map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+ map.on('load',()=>{
+  map.getStyle().layers.forEach(l=>{if(l.type==='symbol'&&l.layout&&l.layout['text-field'])map.setLayoutProperty(l.id,'text-field',['coalesce',['get','name:en'],['get','name_en'],['get','name:latin'],['get','name']])});
+  map.getStyle().layers.filter(l=>/boundary/.test(l.id)&&l.type==='line').forEach(l=>{try{map.setPaintProperty(l.id,'line-color','#7a818c')}catch(e){}});
+  map.addSource('routes',{type:'geojson',data:{type:'FeatureCollection',features:ROUTES.map(r=>({type:'Feature',properties:{id:r.id},geometry:{type:'LineString',coordinates:routeCoords(r)}}))}});
+  ROUTES.forEach(r=>map.addLayer({id:'r-'+r.id,type:'line',source:'routes',filter:['==',['get','id'],r.id],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':r.c,'line-width':r.id==='harry'?4.5:3,'line-opacity':0,'line-opacity-transition':{duration:700},...(r.d?{'line-dasharray':[2,1.6]}:{})}}));
+  ready=true;
+  map.jumpTo(map.cameraForBounds(bounds(STEPS.all.fit),{padding:40}));
+  go(want);
+ });
+}catch(e){$('smap').textContent='The map could not load in this browser.'}
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.target.dataset.stop!==want)go(e.target.dataset.stop)})},{rootMargin:'-48% 0px -48% 0px'});
+document.querySelectorAll('[data-stop]').forEach(el=>io.observe(el));
+
+
+}
+</script>
+</body>
+</html>
