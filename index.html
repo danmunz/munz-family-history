@@ -48,14 +48,16 @@ main{flex:1;display:flex;min-height:0;width:100%;overflow:hidden}
 
 /* family-chart overrides */
 #FamilyChart{position:absolute;inset:0;background:var(--bg)!important;--background-color:var(--bg)}
-.f3 .card-inner.mz{width:var(--w,214px);min-height:74px;background:color-mix(in srgb,var(--c) 15%,#121b2a)!important;border:1.5px solid color-mix(in srgb,var(--c) 50%,transparent);border-left:5px solid var(--c);border-radius:9px;padding:9px 11px;color:var(--ink);font:14px/1.3 "Instrument Sans",sans-serif;cursor:pointer;transition:opacity .25s,background .2s,outline .2s}
-.f3 .card-inner.mz .n{font-weight:600;font-size:15px;display:flex;gap:6px;align-items:baseline}
-.f3 .card-inner.mz .y{color:var(--soft);font-size:13px}
-.f3 .card-inner.mz .p{color:var(--soft);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.f3 .card-inner.mz .ch{font-size:11.5px;font-weight:600;color:#121b2a;background:var(--c);border-radius:99px;padding:0 6px}
+.f3 .card-inner.mz{width:var(--w,290px);min-height:118px;background:color-mix(in srgb,var(--c) 15%,#121b2a)!important;border:1.5px solid color-mix(in srgb,var(--c) 50%,transparent);border-left:5px solid var(--c);border-radius:9px;padding:11px 14px 10px;color:var(--ink);font:16px/1.35 "Instrument Sans",sans-serif;cursor:pointer;transition:opacity .25s,background .2s,outline .2s}
+.f3 .card-inner.mz .n{font-weight:600;font-size:18px;line-height:1.2;display:flex;gap:8px;align-items:baseline;justify-content:space-between}
+.f3 .card-inner.mz .y{color:var(--soft);font-size:15px;margin:2px 0 3px}
+.f3 .card-inner.mz .p{color:var(--ink);opacity:.82;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f3 .card-inner.mz .p b{font-weight:600;color:var(--soft);display:inline-block;width:2.6em}
+.f3 .card-inner.mz .more{margin-top:6px;font-size:13px;color:var(--c);font-weight:600}
+.f3 .card-inner.mz .ch{flex:none;font-size:12.5px;font-weight:600;color:#121b2a;background:var(--c);border-radius:99px;padding:0 6px}
 .f3 .card-inner.mz.living{--c:#6b7587;color:var(--soft)}
 .f3 .card-main .card-inner.mz{outline:2px solid #fff;background:color-mix(in srgb,var(--c) 32%,#121b2a)!important}
-.f3 .card-main .card-inner.mz .n{font:600 19px/1.15 "Newsreader",Georgia,serif}
+.f3 .card-main .card-inner.mz .n{font:600 22px/1.15 "Newsreader",Georgia,serif}
 .f3 div.card-inner.mz.f3-path-to-main{outline:2px solid var(--c)}
 .f3 .link{stroke:#4a5770!important;stroke-width:1.5px;transition:opacity .25s}
 .f3 .link.f3-path-to-main{stroke:#fff!important;stroke-width:2.5px}
@@ -68,7 +70,11 @@ main{flex:1;display:flex;min-height:0;width:100%;overflow:hidden}
 .depth button+button{border-left:1px solid var(--rule)}
 .depth button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .depth button:focus-visible{outline:2px solid var(--hot);outline-offset:-2px}
-.legend{position:absolute;left:16px;bottom:12px;font-size:13px;color:#6d788c;pointer-events:none;max-width:60%}
+.zoom{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;gap:6px;z-index:5}
+.zoom button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);font:600 20px/1 "Instrument Sans",sans-serif;cursor:pointer}
+.zoom button.fit{font-size:13px}
+.zoom button:hover,.zoom button:focus-visible{border-color:var(--hot);outline:none}
+.legend{position:absolute;left:16px;bottom:12px;font-size:13px;color:var(--soft);pointer-events:none;max-width:min(60%,560px);background:color-mix(in srgb,var(--bg) 88%,transparent);padding:6px 10px;border-radius:8px}
 aside#drawer{width:380px;flex:none;border-left:1px solid var(--rule);background:var(--panel);overflow:auto;padding:20px 22px;transition:margin .35s}
 aside#drawer[hidden]{display:block;margin-right:-380px}
 #drawer h2{font:600 30px/1.1 "Newsreader",Georgia,serif;margin:0 0 4px}
@@ -108,12 +114,10 @@ aside#drawer[hidden]{display:block;margin-right:-380px}
 <div class="bar">
  <div class="crumbs" id="crumbs" aria-label="People viewed recently"></div>
  <div class="lines" id="lines" aria-label="Show a family line"></div>
- <div class="depth"><span>Up</span><div id="up"></div></div>
- <div class="depth"><span>Down</span><div id="down"></div></div>
  <div class="find"><label for="q" style="position:absolute;left:-9999px">Find a person</label><input id="q" type="search" placeholder="Find a person" autocomplete="off"><div id="hits" role="listbox"></div></div>
 </div>
 <main>
- <div id="stage"><div id="FamilyChart" class="f3"></div><div class="legend">Drag to move, scroll or pinch to zoom. Tap a person to centre the tree on them. Hover to light up their line.</div></div>
+ <div id="stage"><div id="FamilyChart" class="f3"></div><div class="zoom" aria-label="Zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" class="fit" aria-label="Show the whole tree">All</button></div><div class="legend">Drag to move, scroll or pinch to zoom. Tap a person to centre the tree on them; all their ancestors show above and their children below. Hover to light up a line.</div></div>
  <aside id="drawer" hidden aria-live="polite"></aside>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
@@ -125,13 +129,13 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 /* ---------- site configuration ----------
    Everything family-specific lives here, so new branches (Jen's family, the Orgels, ...) are added as data.
    home:   who the tree opens on when no #id is given. Any person works; it is only a starting point.
-   named:  living people who have agreed to be shown by name (everyone else living shows as "Living").
+   named:  living people who have agreed to be shown by full name (other living people show as initial + surname).
    lines:  family lines. Each tags the people in `from` and all their ancestors with the line's colour.
            `group` gathers lines under a heading in the line picker.
    chapters: narrative pages, and the section of each page that tells a person's story. */
 const SITE={
  home:'I34175978630',
- named:{I34175978630:'Dan'},
+ named:{},
  lines:[
   {k:'munz',n:'Munz / Lampel',c:'#ff7a5c',from:['I34175978632'],group:'Dan\u2019s family'},
   {k:'wilder',n:'Wilder / Lebert',c:'#5fd0b0',from:['I242142772219'],group:'Dan\u2019s family'},
@@ -144,12 +148,20 @@ const LINES=SITE.lines;
 const CH={};SITE.chapters.forEach(c=>Object.entries(c.people).forEach(([id,sec])=>{(CH[id]=CH[id]||[]).push({href:`${c.href}#${sec}`,title:c.title})}));
 document.documentElement.style.cssText+=LINES.map(l=>`--${l.k}:${l.c}`).join(';');
 const CORR={I242142997970:'The tree file still has Mendel born about 1880 and dying in Łomża. The records say born 2 Sep 1868, died 15 Oct 1931 in Manhattan. That correction is waiting to be applied.',I34175978782:'The tree file has 1 Apr 1919 in Minsk. Her own Social Security file gives 1 Apr 1920, and the 1928 ship\u2019s list says Omsk.',I242142744865:'Records give Harry\u2019s birth year as anything from 1892 to 1896.'};
-let P={},F={},LINEOF={},focus=SITE.home,trail=[],sel=null,chart=null,up=4,down=1;
+let P={},F={},LINEOF={},focus=SITE.home,trail=[],sel=null,chart=null,down=1;
 
 const yr=s=>(String(s||'').match(/1[5-9]\d\d|20\d\d/g)||[]).pop()||'';
-const nm=id=>SITE.named[id]||(P[id]?.l?'Living':P[id]?.n||'?');
+const nm=id=>SITE.named[id]||P[id]?.n||'?';
 const years=p=>!p||p.l?'':(yr(p.b)||yr(p.d))?`${yr(p.b)||'?'}–${yr(p.d)}`:'';
-const place=p=>!p||p.l?'':(p.bp||'').split(',').slice(0,1).join('');
+const US=/^(usa|us|united states( of america)?)$/i;
+function where(s){
+ const a=String(s||'').split(',').map(x=>x.trim()).filter(Boolean);if(!a.length)return '';
+ let c=a[a.length-1].replace(/\s+USA$/i,'');if(US.test(c)){a.pop();c=a[a.length-1]||'USA'}
+ c=c.replace(/^Federal Republic of Germany$/,'Germany').replace(/^Eire$/,'Ireland');
+ if(a.length<2||a[0]===c)return a[0]===c?c:`${a[0]}, ${c}`.replace(/^, /,'');
+ return `${a[0]}, ${c}`;
+}
+const place=p=>!p||p.l?'':where(p.bp);
 const parents=id=>{const p=P[id];const f=p&&F[p.c[0]];return {h:f?.h||null,w:f?.w||null,fam:!!f}};
 function tagLines(){
  const walk=(x,l)=>{if(!x||LINEOF[x])return;LINEOF[x]=l;const q=parents(x);walk(q.h,l);walk(q.w,l)};
@@ -179,7 +191,7 @@ function kin(id,ref){
 // how `id` is related to `ref` (the person at the centre), in words
 function relation(id,ref=focus){
  if(!id||id===ref||!P[id]||!P[ref])return '';
- const who=nm(ref)==='Living'?'the centre person':nm(ref),f=P[id].s==='F';
+ const who=nm(ref),f=P[id].s==='F';
  const k=kin(id,ref);if(k)return `${who}\u2019s ${k}`;
  const sp=(P[id].f||[]).map(x=>F[x]).filter(Boolean).map(x=>x.h===id?x.w:x.h).filter(Boolean);
  if(sp.includes(ref))return `${who}\u2019s ${f?'wife':'husband'}`;
@@ -197,12 +209,24 @@ function toF3(){
   return {id,data:{gender:p.s==='F'?'F':'M'},rels:{parents:[q.h,q.w].filter(Boolean),spouses:fams.map(f=>f.h===id?f.w:f.h).filter(Boolean),children:fams.flatMap(f=>f.k)}};
  });
 }
-function card(d){
- const id=d.data.id,p=P[id],liv=!SITE.named[id]&&p?.l,l=LINEOF[id]||'none';
- return `<div class="card-inner mz${liv?' living':''}" data-line="${l}" data-id="${id}" style="--c:var(--${l})"><div class="n">${esc(nm(id))}${CH[id]?'<span class="ch">Story</span>':''}</div>${years(p)?`<div class="y">${esc(years(p))}</div>`:''}${place(p)?`<div class="p">${esc(place(p))}</div>`:''}</div>`;
+let shownFor=null,shown=new Set();
+function hidden(id){
+ const t=chart.store.getTree();if(shownFor!==t){shownFor=t;shown=new Set(t.data.map(x=>x.data.id))}
+ const p=P[id],q=parents(id),fams=(p.f||[]).map(f=>F[f]).filter(Boolean);
+ const kids=fams.flatMap(f=>f.k).filter(x=>!shown.has(x)).length,sp=fams.map(f=>f.h===id?f.w:f.h).filter(x=>x&&!shown.has(x)).length;
+ const par=[q.h,q.w].filter(x=>x&&!shown.has(x)).length;
+ const out=[];if(par)out.push('parents');if(kids)out.push(`${kids} ${kids>1?'children':'child'}`);if(sp)out.push(sp>1?sp+' spouses':'spouse');
+ return out.length?'Not shown: '+out.join(', '):'';
 }
+function card(d){
+ const id=d.data.id,p=P[id],liv=!SITE.named[id]&&p?.l,l=LINEOF[id]||'none',h=hidden(id);
+ const b=where(p.bp),dd=where(p.dp);
+ return `<div class="card-inner mz${liv?' living':''}" data-line="${l}" data-id="${id}" style="--c:var(--${l})"><div class="n"><span>${esc(nm(id))}</span>${CH[id]?'<span class="ch">Story</span>':''}</div>${years(p)?`<div class="y">${esc(years(p))}</div>`:''}${!liv&&b?`<div class="p" title="${esc(p.bp)}"><b>Born</b>${esc(b)}</div>`:''}${!liv&&dd?`<div class="p" title="${esc(p.dp)}"><b>Died</b>${esc(dd)}</div>`:''}${h?`<div class="more" title="Tap this person to bring them into view">${h}</div>`:''}</div>`;
+}
+// how many generations below `id` to show: at least 1, and enough to reach the last person viewed
+function depthDown(id){let n=1;for(const x of trail){const a=ancestors(x);if(a.has(id))n=Math.max(n,Math.min(a.get(id),6))}return n}
 function setFocus(id,{open=true,push=true}={}){
- if(!P[id]||!chart)return;focus=id;chart.updateMainId(id);chart.updateTree({tree_position:'inherit'});crumbs();
+ if(!P[id]||!chart)return;down=depthDown(id);focus=id;chart.setProgenyDepth(down);chart.updateMainId(id);chart.updateTree({tree_position:'inherit'});crumbs();
  if(open)openDrawer(id);camera();if(push)history.replaceState(null,'','#'+id);
 }
 function draw(){} // drawer calls draw(); the chart lays itself out
@@ -211,21 +235,20 @@ function crumbs(){
  $('crumbs').innerHTML='<span class="lbl">Viewed</span>'+trail.map((id,i)=>`${i?'<span>›</span>':''}<button data-id="${id}" ${id===focus?'aria-current="true"':''}>${esc(nm(id))}</button>`).join('');
 }
 function build(){
- chart=f3.createChart('#FamilyChart',toF3()).setTransitionTime(700).setCardXSpacing(250).setCardYSpacing(140).setOrientationVertical().setAncestryDepth(up).setProgenyDepth(down).setSingleParentEmptyCard(false);
- const c=chart.setCardHtml().setCardInnerHtmlCreator(card).setCardDim({w:214,h:80,text_x:0,text_y:0,img_w:0,img_h:0,img_x:0,img_y:0}).setMiniTree(true).setOnHoverPathToMain()
+ chart=f3.createChart('#FamilyChart',toF3()).setTransitionTime(700).setCardXSpacing(320).setCardYSpacing(185).setOrientationVertical().setAncestryDepth(Infinity).setProgenyDepth(down).setSingleParentEmptyCard(false);
+ const c=chart.setCardHtml().setCardInnerHtmlCreator(card).setCardDim({w:290,h:130,text_x:0,text_y:0,img_w:0,img_h:0,img_x:0,img_y:0}).setMiniTree(false).setOnHoverPathToMain()
   .setOnCardClick((e,d)=>{const id=d.data.id;if(id===focus)openDrawer(id);else setFocus(id,{open:innerWidth>=760||!$('drawer').hidden})});
  chart.updateMainId(focus);chart.updateTree({tree_position:'inherit'});crumbs();camera(0);
  const L=chart.svg.__zoomObj?chart.svg:chart.svg.parentNode;L.addEventListener('wheel',()=>camera.user=true,{passive:true});
 }
-function relayout(){if(!chart)return;chart.setAncestryDepth(up).setProgenyDepth(down);chart.updateTree({tree_position:'inherit'});camera()}
 // put the centre person low in the view (ancestors fill the space above) at a scale you can read
 function camera(dur=700){
  const t=chart.store.getTree(),m=t.data[0],svg=chart.svg,r=svg.getBoundingClientRect();
  const L=svg.__zoomObj?svg:svg.parentNode,z=L.__zoomObj,cur=d3.zoomTransform(L).k;
  const phone=innerWidth<760,dh=$('drawer').hidden?0:$('drawer').getBoundingClientRect().height,drawerW=$('drawer').hidden||phone?0:380,W=r.width-drawerW,H=r.height-(phone?dh:0);
  const fit=Math.min(W/t.dim.width,H/t.dim.height);
- const k=Math.max(phone?.5:.62,Math.min(1,camera.user?cur:fit));
- const yFrac=down>0?.66:.78;
+ const k=camera.user?cur:(phone?.78:1);
+ const yFrac=down>1?Math.max(.3,.66-.14*(down-1)):.62;
  d3.select(L).transition().duration(dur).call(z.transform,d3.zoomIdentity.translate(W/2-m.x*k,H*yFrac-m.y*k).scale(k));
 }
 /* whole-line highlight on hover */
@@ -251,7 +274,7 @@ function openDrawer(id){
  d.hidden=false;
 }
 $('drawer').addEventListener('click',e=>{
- if(e.target.closest('.x')){$('drawer').hidden=true;return}
+ if(e.target.closest('.x')){$('drawer').hidden=true;if(!camera.user)camera(500);return}
  const f=e.target.closest('[data-focus]');if(f){setFocus(f.dataset.focus);return}
  const b=e.target.closest('[data-id]');if(b){const id=b.dataset.id;setFocus(id)}
 });
@@ -259,8 +282,11 @@ $('drawer').addEventListener('click',e=>{
 /* ---------- controls ---------- */
 $('crumbs').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)setFocus(b.dataset.id)});
 const seg=(el,vals,cur,fn)=>{$(el).innerHTML=vals.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v===cur}">${t}</button>`).join('');$(el).addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;$(el).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));fn(+b.dataset.v)})};
-seg('up',[[2,'2'],[3,'3'],[4,'4'],[6,'6'],[99,'All']],up,v=>{up=v;relayout()});
-seg('down',[[0,'0'],[1,'1'],[2,'2'],[99,'All']],down,v=>{down=v;relayout()});
+const zoomBy=f=>{const L=chart.svg.__zoomObj?chart.svg:chart.svg.parentNode;camera.user=true;d3.select(L).transition().duration(350).call(L.__zoomObj.scaleBy,f)};
+$('zin').onclick=()=>zoomBy(1.3);$('zout').onclick=()=>zoomBy(1/1.3);
+$('zfit').onclick=()=>{const L=chart.svg.__zoomObj?chart.svg:chart.svg.parentNode,t=chart.store.getTree(),r=chart.svg.getBoundingClientRect(),W=r.width-($('drawer').hidden||innerWidth<760?0:380);
+ const k=Math.min(1,W/t.dim.width,r.height/t.dim.height)*.95;camera.user=true;
+ d3.select(L).transition().duration(600).call(L.__zoomObj.transform,d3.zoomIdentity.scale(k).translate(t.dim.x_off+(W-t.dim.width*k)/k/2,t.dim.y_off+(r.height-t.dim.height*k)/k/2))};
 $('lines').innerHTML=[...new Set(LINES.map(l=>l.group||''))].map(g=>`${g&&new Set(LINES.map(l=>l.group)).size>1?`<span class="lg">${esc(g)}</span>`:''}`+LINES.filter(l=>(l.group||'')===g).map(l=>`<button class="lb" style="--c:var(--${l.k})" data-id="${l.from[0]}" data-l="${l.k}" title="Centre the tree on this line">${esc(l.n)}</button>`).join('')).join('');
 $('lines').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)setFocus(b.dataset.id)});
 $('lines').addEventListener('mouseover',e=>{const b=e.target.closest('[data-l]');if(b)lightLine(b.dataset.l)});
