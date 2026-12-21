@@ -157,11 +157,11 @@ let P={},F={},LINEOF={},focus=SITE.home,trail=[],sel=null,chart=null,down=1;
 
 const yr=s=>(String(s||'').match(/1[5-9]\d\d|20\d\d/g)||[]).pop()||'';
 const nm=id=>SITE.named[id]||P[id]?.n||'?';
-const years=p=>!p||p.l?'':(yr(p.b)||yr(p.d))?`${yr(p.b)||'?'}–${yr(p.d)}`:'';
+const years=p=>!p||p.l?'':yr(p.d)?`${yr(p.b)||'?'}–${yr(p.d)}`:yr(p.b)?`b. ${yr(p.b)}`:'';
 const US=/^(usa|us|united states( of america)?)$/i;
 function where(s){
  const a=String(s||'').split(',').map(x=>x.trim()).filter(Boolean);if(!a.length)return '';
- let c=a[a.length-1].replace(/\s+USA$/i,'');if(US.test(c)){a.pop();c=a[a.length-1]||'USA'}
+ let c=a[a.length-1].replace(/\s+USA$/i,'');if(US.test(c)){a.pop();if(!a.length)return 'USA';c=a[a.length-1]}
  c=c.replace(/^Federal Republic of Germany$/,'Germany').replace(/^Eire$/,'Ireland');
  if(a.length<2||a[0]===c)return a[0]===c?c:`${a[0]}, ${c}`.replace(/^, /,'');
  return `${a[0]}, ${c}`;
