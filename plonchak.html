@@ -219,6 +219,18 @@ figure.ph figcaption{font-size:15px;line-height:1.5}
 .q h3{font-size:21px}.q p{font-size:17.5px}
 .srcpop{background:var(--bg)}
 .mcap .back,.mtitle .back{color:var(--ink)}
+.key{display:block;font-size:15.5px;line-height:1.45}
+.key .kh{font:700 13px "Instrument Sans",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);margin:0 0 10px}
+.keyl{display:grid;grid-template-columns:1fr;gap:7px;margin:0}
+.keyl div{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:10px}
+.keyl dt{margin:0}.keyl dd{margin:0;color:var(--soft)}
+.keyl .tag{margin:0;vertical-align:0}
+.key .howto{font-size:15.5px;line-height:1.5;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--rule)}
+.mleg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 20px;font-size:14px;line-height:1.35}
+.mleg span{display:flex;align-items:baseline;gap:8px}
+.mleg span::before{flex:none;width:20px;margin:0;transform:translateY(-3px)}
+.mleg .on{font-weight:600}
+@media(max-width:900px){.mleg{font-size:13px;gap:4px 14px;line-height:1.3}.mleg span::before{width:14px}.mleg .on{font-weight:600}.key .kh{margin-bottom:8px}.keyl{grid-template-columns:1fr;gap:6px}}
 </style>
 </head>
 <body>
@@ -237,7 +249,7 @@ figure.ph figcaption{font-size:15px;line-height:1.5}
 <div class="band">
  <div class="wrap chapter">
   <article>
-   <div class="key ui" data-stop="all" style="margin-bottom:28px;min-height:40vh;align-content:start"><span>How sure we are:</span><span class="tag t-rec">Record</span> read on the original <span class="tag t-idx">Index</span> from an index entry <span class="tag t-prob">Likely</span> strong but unproven <span class="tag t-gss">Guess</span> a reasoned inference <span class="tag t-ctx">History</span> what was happening around them<p class="howto">Tap a label to see its source. <span class="pl demo">Highlighted places</span> show on the map when you tap them; <a class="wp demo">underlined events</a> open on Wikipedia.</p><button type="button" class="next" data-go="s-origins" data-stop-go="rozan"><span>Start</span>Origins in Różan <i aria-hidden="true">↓</i></button></div>
+   <div class="key ui" data-stop="all" style="margin-bottom:28px;min-height:40vh;align-content:start"><h3 class="kh">How sure we are</h3><dl class="keyl"><div><dt><span class="tag t-rec">Record</span></dt><dd>read on the original</dd></div><div><dt><span class="tag t-idx">Index</span></dt><dd>from an index entry</dd></div><div><dt><span class="tag t-prob">Likely</span></dt><dd>strong but unproven</dd></div><div><dt><span class="tag t-gss">Guess</span></dt><dd>a reasoned inference</dd></div><div><dt><span class="tag t-ctx">History</span></dt><dd>what was happening around them</dd></div></dl><p class="howto">Tap a label to see its source. <span class="pl demo">Highlighted places</span> show on the map when you tap them; <a class="wp demo">underlined events</a> open on Wikipedia.</p><button type="button" class="next" data-go="s-origins" data-stop-go="rozan"><span>Start</span>Origins in Różan <i aria-hidden="true">↓</i></button></div>
 
    <section id="s-origins">
     <div class="when">Before 1907</div>
