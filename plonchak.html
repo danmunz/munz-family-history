@@ -385,17 +385,17 @@ const arc=(a,b)=>{const f=d3.geoInterpolate(a,b),n=64;return d3.range(n+1).map(i
 const routeCoords=r=>r.s.slice(1).flatMap((k,i)=>arc(PL[r.s[i]].slice(0,2),PL[k].slice(0,2)).slice(i?1:0));
 // each step: what to frame, which routes are drawn (current bright, earlier faint), which pins
 const STEPS={
- all:{fit:['mendel','war','hinda','harry'],trail:3,cur:['mendel','war','hinda','harry'],cap:'The whole journey, 1907–1928',pins:['Rozan','Omsk','Minsk','NY']},
- rozan:{place:'Rozan',z:7,trail:-1,cap:'Różan, on the Narew, about 75 km north of Warsaw'},
- 'mendel-route':{fit:['mendel'],trail:0,cur:['mendel'],cap:'1907: Mendel sails from Hamburg to New York',pins:['Rozan','Hamburg','NY']},
- suffolk:{place:'Suffolk',z:15,trail:0,cap:'Suffolk Street on the Lower East Side, Mendel\u2019s address in 1922'},
- 'war-route':{fit:['war'],trail:1,cur:['war'],cap:'About 1915: from the Narew front to Omsk, about 3,000 km east',pins:['Rozan','Omsk']},
- omsk:{place:'Omsk',z:7,trail:1,cap:'Omsk, where the Om meets the Irtysh, Western Siberia'},
- 'hinda-route':{fit:['hinda'],trail:2,cur:['hinda'],cap:'1923: Hinda and Herman leave Omsk for New York',pins:['Omsk','Southampton','NY']},
- minsk:{place:'Minsk',z:7,trail:2,cap:'Minsk, the family\u2019s last home before America'},
- riga:{place:'Riga',z:12,trail:2,cap:'Riga, Latvia: the US consulate that issued the family\u2019s visas'},
- 'harry-route':{fit:['harry'],trail:3,cur:['harry'],cap:'1928: Minsk to Riga, Liverpool and New York',pins:['Omsk','Minsk','Riga','Liverpool','NY']},
- beck:{place:'Beck',z:15,trail:3,cap:'Beck Street in the Longwood section of the Bronx'}};
+ all:{fit:['mendel','war','hinda','harry'],trail:3,cur:['mendel','war','hinda','harry'],cap:'1907–1928: How the Plonchaks got from Różan to New York',pins:['Rozan','Omsk','Minsk','NY']},
+ rozan:{place:'Rozan',z:7,trail:-1,cap:'Before 1907: Mendel and Hinda raise their three sons in Różan, on the Narew'},
+ 'mendel-route':{fit:['mendel'],trail:0,cur:['mendel'],cap:'1907: Mendel sails from Hamburg to New York, leaving Hinda and the boys behind',pins:['Rozan','Hamburg','NY']},
+ suffolk:{place:'Suffolk',z:15,trail:0,cap:'1922: Mendel lives on Suffolk Street on the Lower East Side'},
+ 'war-route':{fit:['war'],trail:1,cur:['war'],cap:'About 1915: Hinda, Harry and the family move from the Narew front to Omsk, about 3,000 km east',pins:['Rozan','Omsk']},
+ omsk:{place:'Omsk',z:7,trail:1,cap:'1918–1922: Harry and Bella\u2019s first three children are born in Omsk'},
+ 'hinda-route':{fit:['hinda'],trail:2,cur:['hinda'],cap:'1923: Hinda and Herman leave Omsk to join Mendel in New York',pins:['Omsk','Southampton','NY']},
+ minsk:{place:'Minsk',z:7,trail:2,cap:'1923–1928: Harry, Bella and the children settle in Minsk, where Bella\u2019s mother lives'},
+ riga:{place:'Riga',z:12,trail:2,cap:'1928: The family gets its American visas at the US consulate in Riga'},
+ 'harry-route':{fit:['harry'],trail:3,cur:['harry'],cap:'1928: Harry, Bella and the four children travel from Minsk via Riga and Liverpool to New York',pins:['Omsk','Minsk','Riga','Liverpool','NY']},
+ beck:{place:'Beck',z:15,trail:3,cap:'1934–1948: Harry\u2019s family makes its home on Beck Street in the Bronx'}};
 const ORDER=Object.keys(STEPS);
 Object.assign(PL,{
  Lomza:[22.07,53.18,'Łomża','provincial town'],
