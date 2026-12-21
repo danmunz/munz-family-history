@@ -182,6 +182,43 @@ a.wp::after{content:"↗";font-size:.7em;vertical-align:.35em;margin-left:1px;op
 .mleg span.d::before{border-top-style:dashed}
 .mleg .on{color:var(--ink);font-weight:600}.mleg .past{opacity:.75}.mleg .later{opacity:.4}
 @media(max-width:900px){.mapcol{height:52vh}.mtitle{min-height:0;padding-right:0}.mtitle h3{font-size:19px}.mtitle .back{position:static;align-self:flex-start;margin-top:4px}.mleg{font-size:12.5px;display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}.mleg span::before{width:14px;margin-right:5px}}
+
+/* ===== Harbour (light) / Evening (dark) ===== */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f6f8f8,#1f2b35);--panel:light-dark(#e7eef0,#293844);--ink:light-dark(#1a2631,#f3ede2);--soft:light-dark(#52616d,#bdb5a7);--rule:light-dark(#d3dde2,#3a4a57);
+ --red:light-dark(#1d6a86,#eaa95e);--hot:light-dark(#1d6a86,#eaa95e);--deep:light-dark(#1a2631,#18232c);--nav-ink:#f3f1ec;
+ --hero-bg:light-dark(#dfeaee,#263540);--hero-soft:light-dark(#41525f,#d2cabc);
+ --rec:light-dark(#1f6f4a,#8fd4ae);--idx:light-dark(#1d5fa8,#9cc0f2);--prob:light-dark(#8a5a00,#f0c97a);--gss:light-dark(#8a3d8f,#e3b0e6);
+ --hl:light-dark(#f2c14e8c,#eaa95e66);--pin:light-dark(#d0632b,#e07b4f);--sea:light-dark(#cfe1e9,#1a2630)}
+body{font:400 20px/1.68 "Newsreader",Georgia,serif;font-optical-sizing:auto}
+nav{background:var(--deep);color:var(--nav-ink);font-size:16px}nav b{font-size:21px}
+.proto{background:var(--panel);color:var(--soft);font-size:14.5px;border-bottom:1px solid var(--rule)}
+.hero,.how{background:var(--hero-bg);color:var(--ink)}
+.hero p,.how p,.how li{color:var(--hero-soft);font-size:clamp(20px,1.7vw,23px);line-height:1.6;max-width:36em}
+.hero .kick{color:var(--red);font-weight:600}
+.steps b{color:var(--ink)}
+h2{font-size:clamp(32px,3.4vw,44px)}.big{font-size:clamp(36px,5vw,56px)}
+.chapter article p{margin:0 0 1.05em}
+.when{font-size:15.5px;letter-spacing:.02em}
+.tag{font-size:13px;vertical-align:3px}
+.key{font-size:15px}
+aside.ctx{background:var(--panel);border-left:3px solid var(--red);border-radius:4px 8px 8px 4px;padding:18px 22px;font-size:18.5px;line-height:1.6}
+aside.ctx .lbl{text-transform:uppercase;letter-spacing:.06em}
+figure.ph figcaption{font-size:15px;line-height:1.5}
+.pl{background-image:linear-gradient(transparent 58%,var(--hl) 58%)}
+.pl:hover,.pl:focus-visible,.pl.on{background-image:linear-gradient(var(--hl),var(--hl))}
+.pl::before{background:var(--pin)}
+.next{font-size:21px}.next span,.next i{color:var(--red)}
+.mtitle h3{font-size:clamp(23px,2.2vw,29px)}.mtitle .k{font-size:13.5px}
+.mleg{font-size:14.5px}
+#smap{background:var(--sea)}
+.mk{color:var(--nav-ink);background:color-mix(in srgb,var(--deep) 92%,transparent);border-color:var(--pin)}
+.mk.big{background:var(--pin);border-color:light-dark(#fff,#1f2b35);color:#fff}
+.tl{font-size:17px;line-height:1.5}.tl .hd{font-size:14.5px}
+.pc{font-size:15.5px}.pc small{font-size:13.5px}
+.q h3{font-size:21px}.q p{font-size:17.5px}
+.srcpop{background:var(--bg)}
+.mcap .back,.mtitle .back{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -193,7 +230,7 @@ a.wp::after{content:"↗";font-size:.7em;vertical-align:.35em;margin-left:1px;op
  <div class="wrap">
   <div class="kick">Chapter · The family of Mendel and Hinda Plonchak</div>
   <h2 class="big">The Plonchak line: from Różan to New York via Omsk and Minsk, 1907–1928</h2>
-  <p>Twenty-one years separate Mendel Plonchak's sailing in 1907 from the day his son Harry's family stepped off the <i>Scythia</i> in 1928. In between, the First World War took the family about 3,000 km east to Omsk in Siberia, where Rose Ann (Dan's Nana) was born in 1920.</p>
+  <p>Twenty-one years separate Mendel Plonchak's sailing in 1907 from the day his son Harry's family stepped off the <i>Scythia</i> in 1928. In between, the First World War took the family about 3,000 km east to Omsk in Siberia, where Harry's daughter Rose Ann was born in 1920.</p>
  </div>
 </header>
 
@@ -381,6 +418,27 @@ const ROUTES=[
  {id:'hinda',c:'#2457a6',s:['Omsk','Southampton','NY'],lab:'Hinda and Herman, 1923'},
  {id:'harry',c:'#b07510',s:['Omsk','Minsk','Riga','Liverpool','NY'],lab:'Harry, Bella and the children, 1923–28'}];
 const RI=Object.fromEntries(ROUTES.map((r,i)=>[r.id,i]));
+/* colours for each mode: route lines and the basemap */
+const DARK=matchMedia('(prefers-color-scheme: dark)');
+const RC={light:{mendel:'#5b7083',war:'#c0532a',hinda:'#1d6a86',harry:'#b8862b'},dark:{mendel:'#a3b3c2',war:'#e98a62',hinda:'#86c0dc',harry:'#eaa95e'}};
+const BASE={light:{land:'#fbfaf6',green:'#eef2ea',sea:'#cfe1e9',border:'#8d9ea9',road:'#e4e1da',building:'#ebe8e1',label:'#41525f',halo:'#fbfaf6'},
+            dark:{land:'#33444f',green:'#33464f',sea:'#1a2630',border:'#7a8b98',road:'#41545f',building:'#3b4c58',label:'#d8d0c2',halo:'#1f2b35'}};
+const mode=()=>DARK.matches?'dark':'light';
+ROUTES.forEach(r=>r.c=RC[mode()][r.id]);
+function themeMap(){
+ const m=mode(),B=BASE[m];ROUTES.forEach(r=>r.c=RC[m][r.id]);
+ if(!ready&&!map?.isStyleLoaded?.())return;
+ const set=(id,p,v)=>{try{map.setPaintProperty(id,p,v)}catch(e){}};
+ map.getStyle().layers.forEach(l=>{const id=l.id;
+  if(l.type==='background')set(id,'background-color',B.land);
+  else if(l.type==='fill'){if(/water|ocean|sea|lake/.test(id))set(id,'fill-color',B.sea);else if(/building/.test(id))set(id,'fill-color',B.building);else set(id,'fill-color',B.green)}
+  else if(l.type==='line'){if(/water|river/.test(id))set(id,'line-color',B.sea);else if(/boundary|admin/.test(id))set(id,'line-color',B.border);else set(id,'line-color',B.road)}
+  else if(l.type==='symbol'&&l.layout&&l.layout['text-field']){set(id,'text-color',B.label);set(id,'text-halo-color',B.halo)}
+  else if(l.type==='fill-extrusion')set(id,'fill-extrusion-color',B.building);
+ });
+ ROUTES.forEach(r=>set('r-'+r.id,'line-color',r.c));
+}
+DARK.addEventListener('change',()=>{themeMap();if(ready)setCap(want)});
 const arc=(a,b)=>{const f=d3.geoInterpolate(a,b),n=64;return d3.range(n+1).map(i=>f(i/n))};
 const routeCoords=r=>r.s.slice(1).flatMap((k,i)=>arc(PL[r.s[i]].slice(0,2),PL[k].slice(0,2)).slice(i?1:0));
 // each step: what to frame, which routes are drawn (current bright, earlier faint), which pins
@@ -441,10 +499,9 @@ try{
  map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
  map.on('load',()=>{
   map.getStyle().layers.forEach(l=>{if(l.type==='symbol'&&l.layout&&l.layout['text-field'])map.setLayoutProperty(l.id,'text-field',['coalesce',['get','name:en'],['get','name_en'],['get','name:latin'],['get','name']])});
-  map.getStyle().layers.filter(l=>/boundary/.test(l.id)&&l.type==='line').forEach(l=>{try{map.setPaintProperty(l.id,'line-color','#7a818c')}catch(e){}});
   map.addSource('routes',{type:'geojson',data:{type:'FeatureCollection',features:ROUTES.map(r=>({type:'Feature',properties:{id:r.id},geometry:{type:'LineString',coordinates:routeCoords(r)}}))}});
   ROUTES.forEach(r=>map.addLayer({id:'r-'+r.id,type:'line',source:'routes',filter:['==',['get','id'],r.id],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':r.c,'line-width':r.id==='harry'?4.5:3,'line-opacity':0,'line-opacity-transition':{duration:700},...(r.d?{'line-dasharray':[2,1.6]}:{})}}));
-  ready=true;
+  ready=true;themeMap();
   map.jumpTo(map.cameraForBounds(bounds(STEPS.all.fit),{padding:40}));
   go(want);
  });
