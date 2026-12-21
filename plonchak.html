@@ -214,6 +214,10 @@ figure.ph figcaption{font-size:15px;line-height:1.5}
 #smap{background:var(--sea)}
 .mk{color:var(--nav-ink);background:color-mix(in srgb,var(--deep) 92%,transparent);border-color:var(--pin)}
 .mk.big{background:var(--pin);border-color:light-dark(#fff,#1f2b35);color:#fff}
+.pin{width:0;height:0;pointer-events:none}
+.pin .mk{position:absolute;left:0;top:0;width:max-content}
+.pin .dot{position:absolute;left:-5px;top:-5px;width:10px;height:10px;box-sizing:border-box;border-radius:50%;background:var(--pin);border:1.5px solid light-dark(#fff,#1f2b35)}
+.pin .lead{position:absolute;left:0;top:-.75px;height:1.5px;background:var(--pin);transform-origin:0 50%}
 .tl{font-size:17px;line-height:1.5}.tl .hd{font-size:14.5px}
 .pc{font-size:15.5px}.pc small{font-size:13.5px}
 .q h3{font-size:21px}.q p{font-size:17.5px}
@@ -408,11 +412,12 @@ $('tl').insertAdjacentHTML('beforeend',TL.map(([y,f,w])=>`<div class="y">${y}</d
 /* ---------- story map ----------
  Zoom rules (Dan, 21 Dec 2026, OSM zoom levels):
    a place in the US where family lived or something happened: 15
-   a place outside the US where family lived: 7
+   a place outside the US where family lived: 7 (Omsk and Minsk: 4, to show how far they are from anywhere else)
    a place outside the US where something happened (port, consulate, camp): 12
    a journey: fit the whole route, never closer than 5
  Every move: north up, no tilt, same steady speed (out, across, in).
- A step changes when its paragraph crosses the middle of the screen. */
+ A step changes when its paragraph crosses the middle of the screen (on phones, of the text below the map).
+ A link to a heading opens on that heading's step. */
 const PL={
  Rozan:[21.40,52.88,'Różan','home until the war years'],
  Hamburg:[9.97,53.54,'Hamburg','port, 1907'],
@@ -460,9 +465,9 @@ const STEPS={
  'mendel-route':{fit:['mendel'],trail:0,cur:['mendel'],cap:"1907: Mendel sails from Hamburg to New York, leaving Hinda and the boys behind",pins:['Rozan','Hamburg','NY']},
  suffolk:{place:'Suffolk',z:15,trail:0,cap:"1922: Mendel lives on Suffolk Street on the Lower East Side"},
  'war-route':{fit:['war'],trail:1,cur:['war'],cap:"By 1918: The family is in Omsk, more than 3,000 km east of Różan",pins:['Rozan','Omsk']},
- omsk:{place:'Omsk',z:7,trail:1,cap:"1918–1922: Harry and Bella’s first three children are born in Omsk"},
+ omsk:{place:'Omsk',z:4,trail:1,cap:"1918–1922: Harry and Bella’s first three children are born in Omsk"},
  'hinda-route':{fit:['hinda'],trail:2,cur:['hinda'],cap:"1923: Hinda and Herman leave Omsk to join Mendel in New York",pins:['Omsk','Southampton','NY']},
- minsk:{place:'Minsk',z:7,trail:2,cap:"By 1927: Harry, Bella and the children are living in Minsk"},
+ minsk:{place:'Minsk',z:4,trail:2,cap:"By 1927: Harry, Bella and the children are living in Minsk"},
  riga:{place:'Riga',z:12,trail:2,cap:"1928: The family gets its American visas at the consulate in Riga"},
  'harry-route':{fit:['harry'],trail:3,cur:['harry'],cap:"1928: Harry, Bella and the four children cross from Minsk to New York",pins:['Omsk','Minsk','Riga','Liverpool','NY']},
  manhattan:{place:'Block1930',z:15,trail:3,cap:"1930: Harry’s family lives on the Lower East Side, near Mendel’s last known address"},
@@ -476,8 +481,8 @@ Object.assign(PL,{
  Danzig:[18.65,54.35,'Danzig (Gdańsk)','Jake’s port, 1921'],
  Ferndale:[-74.74,41.77,'Ferndale','Morris Chester, 1928'],
  Beck582:[-73.8963,40.8155,'582 Beck Street','Pearl Prince, 1939']});
-// zoom rule for a place shown on its own (Dan's rules): US 15, family homes abroad 7, events abroad 12
-const ZOOM={Rozan:7,Lomza:7,Omsk:7,Minsk:7,Hamburg:12,Danzig:12,Riga:12,Liverpool:12,Southampton:12,Brooklyn:12,NY:11,Ferndale:13};
+// zoom rule for a place shown on its own (Dan's rules): US 15, family homes abroad 7 (Omsk and Minsk 4), events abroad 12
+const ZOOM={Rozan:7,Lomza:7,Omsk:4,Minsk:4,Hamburg:12,Danzig:12,Riga:12,Liverpool:12,Southampton:12,Brooklyn:12,NY:11,Ferndale:13};
 const zoomFor=k=>ZOOM[k]||15;
 let map=null,markers=[],ready=false,want='all';
 function title(kick,head,extra=''){
@@ -493,19 +498,59 @@ function setCap(key){
  title(`Map ${n} of ${ORDER.length}${m?' · '+m[1]:''}`,m?m[2].charAt(0).toUpperCase()+m[2].slice(1):st.cap);legend(st);
 }
 function bounds(ids){const b=new maplibregl.LngLatBounds();ids.forEach(id=>routeCoords(ROUTES[RI[id]]).forEach(c=>b.extend(c)));return b}
-function go(key){
+/* Pins. Labels never cover each other: each one takes the nearest free spot around its dot, with a
+ thin line back to the dot when it has to sit further off. The basemap's own labels are kept clear by
+ invisible boxes of the same size in the map's collision index ('pin-boxes'). */
+const SPOTS=[8,30,54,80,110,145,185].flatMap((d,i)=>[[0,-1],[0,1],[1,0],[-1,0],[.7,-.7],[-.7,-.7],[.7,.7],[-.7,.7]].map(([x,y],j)=>({x,y,d,cost:i*10+j})));
+const GAP=5;
+const hit=(a,b)=>a.x0<b.x1+GAP&&b.x0<a.x1+GAP&&a.y0<b.y1+GAP&&b.y0<a.y1+GAP;
+// would the line from dot p to spot s run past another pin's dot d?
+const near=(p,s,d)=>{if(s.d<=8)return false;const n=Math.hypot(s.x,s.y),t=Math.max(0,Math.min(s.d,((d.x-p.x)*s.x+(d.y-p.y)*s.y)/n));return Math.hypot(p.x+s.x/n*t-d.x,p.y+s.y/n*t-d.y)<10};
+let pinKey='';
+function setPins(keys){
+ markers.forEach(m=>m.remove());pinKey='';
+ const one=keys.length===1;
+ markers=keys.map(k=>{
+  const el=document.createElement('div');el.className='pin';
+  el.innerHTML=`<i class="lead"></i><i class="dot"></i><div class="mk${one?' big':''}">${PL[k][2]}${one&&PL[k][3]?`<small> · ${PL[k][3]}</small>`:''}</div>`;
+  const m=new maplibregl.Marker({element:el,anchor:'top-left'}).setLngLat(PL[k].slice(0,2)).addTo(map);
+  m.at=PL[k].slice(0,2);m.box=el.querySelector('.mk');m.lead=el.querySelector('.lead');m.spot=null;return m});
+ layoutPins(true);
+}
+function layoutPins(fresh){
+ if(!markers.length)return;
+ const c=map.getContainer(),W=c.clientWidth,H=c.clientHeight,frame=c.getBoundingClientRect();
+ const dots=markers.map(m=>{const p=map.project(m.at);return{x0:p.x-6,x1:p.x+6,y0:p.y-6,y1:p.y+6,x:p.x,y:p.y}});
+ // the map's own buttons and credit line count as taken
+ const taken=[...c.querySelectorAll('.maplibregl-ctrl')].map(e=>{const r=e.getBoundingClientRect();return{x0:r.left-frame.left,x1:r.right-frame.left,y0:r.top-frame.top,y1:r.bottom-frame.top}});
+ markers.forEach((m,i)=>{
+  const w=m.box.offsetWidth,h=m.box.offsetHeight,p=dots[i],inView=p.x>=0&&p.x<=W&&p.y>=0&&p.y<=H;
+  const box=s=>{const cx=p.x+s.x*s.d+Math.sign(s.x)*w/2,cy=p.y+s.y*s.d+Math.sign(s.y)*h/2;return{x0:cx-w/2,x1:cx+w/2,y0:cy-h/2,y1:cy+h/2}};
+  const free=(s,edge)=>{const b=box(s);return !(edge&&inView&&(b.x0<4||b.x1>W-4||b.y0<4||b.y1>H-4))&&!taken.some(t=>hit(b,t))&&!dots.some((d,j)=>j!==i&&(hit(b,d)||(edge&&near(p,s,d))))};
+  // while the map moves, stay put unless the spot is no longer free, so labels don't flicker
+  const s=(!fresh&&m.spot&&free(m.spot,true)&&m.spot)||SPOTS.find(s=>free(s,true))||SPOTS.find(s=>free(s,false))||SPOTS[0];
+  m.spot=s;const b=box(s);taken.push(b);
+  const ox=b.x0-p.x,oy=b.y0-p.y;m.box.style.transform=`translate(${ox}px,${oy}px)`;
+  m.lead.style.width=(s.d>8?s.d:0)+'px';m.lead.style.transform=`rotate(${Math.atan2(s.y,s.x)}rad)`;
+  m.mid=[ox+w/2,oy+h/2];m.size=[w,h];
+ });
+ const key=markers.map(m=>[m.at,m.mid,m.size].join()).join('|');
+ if(key===pinKey||!map.getSource('pin-boxes'))return;pinKey=key;
+ const blank=(w,h)=>{const id=`blank-${w}x${h}`;if(!map.hasImage(id))map.addImage(id,{width:w,height:h,data:new Uint8Array(w*h*4)});return id};
+ const f=(at,img,off)=>({type:'Feature',properties:{img,off},geometry:{type:'Point',coordinates:at}});
+ map.getSource('pin-boxes').setData({type:'FeatureCollection',features:markers.flatMap(m=>[f(m.at,blank(...m.size),m.mid),f(m.at,blank(10,10),[0,0])])});
+}
+function go(key,jump){
  const st=STEPS[key];if(!st)return;want=key;setCap(key);document.querySelectorAll('.pl.on').forEach(x=>x.classList.remove('on'));
  if(!ready)return;
  const w=map.getContainer().clientWidth,pad=Math.min(70,w*.08);
  let cam;
  if(st.fit){cam=map.cameraForBounds(bounds(st.fit),{padding:pad});cam.zoom=Math.min(cam.zoom,5)}
  else cam={center:PL[st.place].slice(0,2),zoom:st.z-(w<500?0.6:0)};
- if(matchMedia('(prefers-reduced-motion: reduce)').matches)map.jumpTo({...cam,bearing:0,pitch:0});
+ if(jump||matchMedia('(prefers-reduced-motion: reduce)').matches)map.jumpTo({...cam,bearing:0,pitch:0});
  else map.flyTo({...cam,bearing:0,pitch:0,speed:0.9,curve:1.5,maxDuration:5000,essential:true});
  ROUTES.forEach((r,i)=>map.setPaintProperty('r-'+r.id,'line-opacity',(st.cur||[]).includes(r.id)?1:i<=st.trail?0.3:0));
- markers.forEach(m=>m.remove());
- const pins=st.pins||[st.place];
- markers=pins.map(k=>{const e=document.createElement('div');const one=pins.length===1;e.className='mk'+(one?' big':'');e.innerHTML=`${PL[k][2]}${one&&PL[k][3]?`<small> · ${PL[k][3]}</small>`:''}`;return new maplibregl.Marker({element:e,anchor:'bottom',offset:[0,-4]}).setLngLat(PL[k].slice(0,2)).addTo(map)});
+ setPins(st.pins||[st.place]);
 }
 setCap('all');
 try{
@@ -514,10 +559,15 @@ try{
  map.on('load',()=>{
   map.getStyle().layers.forEach(l=>{if(l.type==='symbol'&&l.layout&&l.layout['text-field'])map.setLayoutProperty(l.id,'text-field',['coalesce',['get','name:en'],['get','name_en'],['get','name:latin'],['get','name']])});
   map.addSource('routes',{type:'geojson',data:{type:'FeatureCollection',features:ROUTES.map(r=>({type:'Feature',properties:{id:r.id},geometry:{type:'LineString',coordinates:routeCoords(r)}}))}});
-  ROUTES.forEach(r=>map.addLayer({id:'r-'+r.id,type:'line',source:'routes',filter:['==',['get','id'],r.id],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':r.c,'line-width':r.id==='harry'?4.5:3,'line-opacity':0,'line-opacity-transition':{duration:700},...(r.d?{'line-dasharray':[2,1.6]}:{})}}));
+  // routes go under the basemap's labels, so a line never runs through a name
+  const ls=map.getStyle().layers,under=ls[ls.findLastIndex(l=>l.type!=='symbol')+1]?.id;
+  ROUTES.forEach(r=>map.addLayer({id:'r-'+r.id,type:'line',source:'routes',filter:['==',['get','id'],r.id],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':r.c,'line-width':r.id==='harry'?4.5:3,'line-opacity':0,'line-opacity-transition':{duration:700},...(r.d?{'line-dasharray':[2,1.6]}:{})}},under));
+  map.addSource('pin-boxes',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+  map.addLayer({id:'pin-boxes',type:'symbol',source:'pin-boxes',layout:{'icon-image':['get','img'],'icon-offset':['get','off'],'icon-allow-overlap':true,'icon-padding':4}});
   ready=true;themeMap();
-  map.jumpTo(map.cameraForBounds(bounds(STEPS.all.fit),{padding:40}));
-  go(want);
+  map.on('move',()=>layoutPins());map.on('moveend',()=>layoutPins(true));map.on('resize',()=>layoutPins(true));
+  document.fonts?.ready.then(()=>layoutPins(true));
+  go(want,true);
  });
 }catch(e){$('smap').textContent='The map could not load in this browser.'}
 function showPlace(k,el){
@@ -528,9 +578,7 @@ function showPlace(k,el){
  if(!ready)return;
  const w=map.getContainer().clientWidth;
  map.flyTo({center:PL[k].slice(0,2),zoom:zoomFor(k)-(w<500?0.6:0),bearing:0,pitch:0,speed:0.9,curve:1.5,maxDuration:4000,essential:true});
- markers.forEach(m=>m.remove());
- const e=document.createElement('div');e.className='mk big';e.innerHTML=`${PL[k][2]}${PL[k][3]?`<small> · ${PL[k][3]}</small>`:''}`;
- markers=[new maplibregl.Marker({element:e,anchor:'bottom',offset:[0,-4]}).setLngLat(PL[k].slice(0,2)).addTo(map)];
+ setPins([k]);
 }
 document.querySelectorAll('.pl[data-pl]').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button');el.title='Show on the map'});
 document.addEventListener('click',e=>{const p=e.target.closest('.pl[data-pl]');if(p){e.preventDefault();showPlace(p.dataset.pl,p)}});
@@ -539,10 +587,9 @@ document.addEventListener('keydown',e=>{const p=e.target.closest&&e.target.close
 const lio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('lit');lio.unobserve(x.target)}}),{rootMargin:'0px 0px -25% 0px'});
 document.querySelectorAll('.pl[data-pl]').forEach(el=>lio.observe(el));
 /* Next buttons: move the map, then bring the next section's heading to the middle of the screen */
-let lock=0;
 document.addEventListener('click',e=>{const b=e.target.closest('button.next[data-go]');if(!b)return;
  const sec=document.getElementById(b.dataset.go),h=sec.querySelector('[data-stop]');
- lock=Date.now()+1400;go(b.dataset.stopGo);
+ hold(h,1400);go(b.dataset.stopGo);
  const mc=document.querySelector('.mapcol'),top=innerWidth<=900&&mc?mc.getBoundingClientRect().bottom:56;
  const y=h.getBoundingClientRect().top+scrollY-top-(innerHeight-top)*.12-(sec.querySelector('.when')?.offsetHeight||0);
  scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
@@ -568,11 +615,29 @@ document.addEventListener('click',e=>{
  pop.querySelector('a')?.focus({preventScroll:true});
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
-const stops=[...document.querySelectorAll('[data-stop]')];let tick=0;
-function follow(){tick=0;if(Date.now()<lock)return;let k=stops[0].dataset.stop;
- for(const el of stops)if(el.getBoundingClientRect().top<innerHeight*(innerWidth<=900?.8:.52))k=el.dataset.stop;else break;
- if(k!==want)go(k)}
-addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(follow)},{passive:true});follow();
+/* Which step the text is at: the last [data-stop] above the reading line. After a jump to a heading
+ (a link into the page, or a Next button) that heading's step holds until the reader scrolls on. */
+const stops=[...document.querySelectorAll('[data-stop]')].filter(el=>STEPS[el.dataset.stop]);
+let held=null,at=want;
+function hold(el,ms){const h=held={el,y:null};at=el.dataset.stop;setTimeout(()=>settle(h),ms)}
+function settle(h=held){if(h&&h.y===null)h.y=h.el.getBoundingClientRect().top}
+function sync(){
+ if(held){if(held.y===null||Math.abs(held.el.getBoundingClientRect().top-held.y)<60)return;held=null}
+ const mc=document.querySelector('.mapcol'),top=innerWidth<=900&&mc?Math.max(0,mc.getBoundingClientRect().bottom):0,line=top+(innerHeight-top)/2;
+ const el=stops.filter(x=>x.getBoundingClientRect().top<=line).pop()||stops[0];
+ if(el&&el.dataset.stop!==at){at=el.dataset.stop;if(at!==want)go(at)}
+}
+function fromHash(){
+ let id=location.hash.slice(1);try{id=decodeURIComponent(id)}catch(e){}
+ const t=id&&document.getElementById(id);if(!t)return false;
+ const el=stops.find(x=>t===x||t.contains(x))||stops.filter(x=>t.compareDocumentPosition(x)&Node.DOCUMENT_POSITION_PRECEDING).pop();
+ if(!el||!t.closest('.chapter'))return false;
+ hold(el,1400);go(el.dataset.stop,!ready);return true;
+}
+['wheel','touchmove','keydown'].forEach(t=>addEventListener(t,()=>settle(),{passive:true}));
+let tick=0;addEventListener('scroll',()=>{if(!tick)tick=requestAnimationFrame(()=>{tick=0;sync()})},{passive:true});
+addEventListener('resize',sync);addEventListener('hashchange',()=>{fromHash()});
+if(!fromHash())sync();
 
 
 }
