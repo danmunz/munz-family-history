@@ -58,11 +58,12 @@ main{flex:1;display:flex;min-height:0;width:100%;overflow:hidden}
 .f3 .card-inner.mz.living{--c:#6b7587;color:var(--soft)}
 .f3 .card-main .card-inner.mz{outline:2px solid #fff;background:color-mix(in srgb,var(--c) 32%,#121b2a)!important}
 .f3 .card-main .card-inner.mz .n{font:600 22px/1.15 "Newsreader",Georgia,serif}
-.f3 div.card-inner.mz.f3-path-to-main{outline:2px solid var(--c)}
 .f3 .link{stroke:#4a5770!important;stroke-width:1.5px;transition:opacity .25s}
-.f3 .link.f3-path-to-main{stroke:#fff!important;stroke-width:2.5px}
-#FamilyChart.hl .card-inner.mz:not(.on){opacity:.22}
-#FamilyChart.hl .link:not(.f3-path-to-main){opacity:.25}
+.f3 .link.hot{stroke:var(--hc,#fff)!important;stroke-width:3px}
+#FamilyChart.hl .card-inner.mz:not(.on){background:#141b27!important;border-color:#232c3b;border-left-color:color-mix(in srgb,var(--c) 30%,#141b27)}
+#FamilyChart.hl .card-inner.mz:not(.on)>*{opacity:.28}
+#FamilyChart.hl .card-inner.mz.on{box-shadow:0 0 0 2px var(--c),0 8px 24px #0007}
+#FamilyChart.hl .link:not(.hot){opacity:.18}
 .f3 div.card-unknown .card-inner,.f3 div.card-to-add .card-inner{display:none}
 .depth{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--soft)}
 .depth div{display:flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
@@ -236,7 +237,7 @@ function crumbs(){
 }
 function build(){
  chart=f3.createChart('#FamilyChart',toF3()).setTransitionTime(700).setCardXSpacing(320).setCardYSpacing(185).setOrientationVertical().setAncestryDepth(Infinity).setProgenyDepth(down).setSingleParentEmptyCard(false);
- const c=chart.setCardHtml().setCardInnerHtmlCreator(card).setCardDim({w:290,h:130,text_x:0,text_y:0,img_w:0,img_h:0,img_x:0,img_y:0}).setMiniTree(false).setOnHoverPathToMain()
+ const c=chart.setCardHtml().setCardInnerHtmlCreator(card).setCardDim({w:290,h:130,text_x:0,text_y:0,img_w:0,img_h:0,img_x:0,img_y:0}).setMiniTree(false)
   .setOnCardClick((e,d)=>{const id=d.data.id;if(id===focus)openDrawer(id);else setFocus(id,{open:innerWidth>=760||!$('drawer').hidden})});
  chart.updateMainId(focus);chart.updateTree({tree_position:'inherit'});crumbs();camera(0);
  const L=chart.svg.__zoomObj?chart.svg:chart.svg.parentNode;L.addEventListener('wheel',()=>camera.user=true,{passive:true});
@@ -253,12 +254,24 @@ function camera(dur=700){
 }
 /* whole-line highlight on hover */
 const fc=$('FamilyChart');
-function lightLine(l,id){
- fc.classList.toggle('hl',!!l);
- fc.querySelectorAll('.card-inner.mz').forEach(el=>el.classList.toggle('on',!!l&&(el.dataset.line===l||el.dataset.id===id||(id&&isAnc(el.dataset.id,id)))));
+// Highlight a set of people that are on screen, and only the links between them.
+function descendants(id){const out=new Set();const go=x=>{(P[x]?.f||[]).forEach(f=>(F[f]?.k||[]).forEach(k=>{if(!out.has(k)){out.add(k);go(k)}}))};go(id);return out}
+function light(ids,color){
+ fc.classList.toggle('hl',!!ids);
+ fc.querySelectorAll('.card-inner.mz').forEach(el=>el.classList.toggle('on',!!ids&&ids.has(el.dataset.id)));
+ fc.querySelectorAll('path.link').forEach(l=>{
+  let hot=false;
+  if(ids){const d=d3.select(l).datum()||{};const idOf=x=>typeof x==='string'?x:x?.data?.id,src=[].concat(d.source||[]).map(idOf),tgt=[].concat(d.target||[]).map(idOf);
+   if(d.spouse)hot=ids.has(src[0])&&ids.has(tgt[0]);
+   else{const one=d.is_ancestry?src:tgt,many=d.is_ancestry?tgt:src;hot=one.some(x=>ids.has(x))&&many.some(x=>ids.has(x))}}
+  l.classList.toggle('hot',hot);l.style.setProperty('--hc',color||'#fff');
+ });
 }
-function isAnc(a,b){if(!a||!b)return false;return ancestors(b).has(a)}
-fc.addEventListener('mouseover',e=>{const c=e.target.closest('.card-inner.mz');if(!c)return;const l=c.dataset.line;lightLine(l!=='none'?l:null,c.dataset.id)});
+// a person: them, their ancestors and their descendants that are on screen
+function lightPerson(id){const s=new Set([id,...ancestors(id).keys(),...descendants(id)]);light(s,P[id]?.l?'#c3cad6':`var(--${LINEOF[id]||'none'})`)}
+// a family line: everyone tagged with it
+function lightLine(k){if(!k){light(null);return}light(new Set(Object.keys(LINEOF).filter(x=>LINEOF[x]===k)),`var(--${k})`)}
+fc.addEventListener('mouseover',e=>{const c=e.target.closest('.card-inner.mz');if(c)lightPerson(c.dataset.id)});
 fc.addEventListener('mouseout',e=>{if(!e.relatedTarget||!e.relatedTarget.closest||!e.relatedTarget.closest('.card-inner.mz'))lightLine(null)});
 /* ---------- drawer ---------- */
 function openDrawer(id){
