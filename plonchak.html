@@ -168,6 +168,20 @@ a.wp::after{content:"↗";font-size:.7em;vertical-align:.35em;margin-left:1px;op
 .next:hover,.next:focus-visible{border-color:var(--red);outline:none;transform:translateY(2px)}
 .key .next{flex-basis:100%;margin-top:18px}
 .mcap .back{border:1px solid var(--rule);background:none;border-radius:99px;padding:2px 10px;font:600 13px "Instrument Sans",sans-serif;color:var(--ink);cursor:pointer}
+.mapcol{gap:10px;padding-top:14px}
+.mtitle{min-height:76px;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.mtitle .k{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
+.mtitle h3{font:600 clamp(21px,2.1vw,27px)/1.15 "Newsreader",Georgia,serif;margin:3px 0 0;color:var(--ink)}
+.mtitle .back{position:absolute;right:0;top:0}
+.mtitle.in{animation:tin .5s ease-out}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.mtitle.in{animation:none}}
+.mleg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft)}
+.mleg span{transition:opacity .4s,color .4s}
+.mleg span::before{content:"";display:inline-block;width:22px;border-top:3.5px solid var(--c);vertical-align:middle;margin-right:7px}
+.mleg span.d::before{border-top-style:dashed}
+.mleg .on{color:var(--ink);font-weight:600}.mleg .past{opacity:.75}.mleg .later{opacity:.4}
+@media(max-width:900px){.mapcol{height:52vh}.mtitle{min-height:0;padding-right:0}.mtitle h3{font-size:19px}.mtitle .back{position:static;align-self:flex-start;margin-top:4px}.mleg{font-size:12.5px;display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}.mleg span::before{width:14px;margin-right:5px}}
 </style>
 </head>
 <body>
@@ -254,8 +268,9 @@ a.wp::after{content:"↗";font-size:.7em;vertical-align:.35em;margin-left:1px;op
   </article>
 
   <div class="mapcol" aria-label="Map that follows the chapter">
+   <div class="mtitle ui" id="mcap" aria-live="polite"></div>
    <div id="smap"></div>
-   <div class="mcap ui" id="mcap" aria-live="polite"></div>
+   <div class="mleg ui" id="mleg" aria-label="Routes on the map"></div>
   </div>
  </div>
 </div>
@@ -393,10 +408,17 @@ Object.assign(PL,{
 const ZOOM={Rozan:7,Lomza:7,Omsk:7,Minsk:7,Hamburg:12,Danzig:12,Riga:12,Liverpool:12,Southampton:12,Brooklyn:12,NY:11,Ferndale:13};
 const zoomFor=k=>ZOOM[k]||15;
 let map=null,markers=[],ready=false,want='all';
+function title(kick,head,extra=''){
+ const el=$('mcap');el.classList.remove('in');void el.offsetWidth;
+ el.innerHTML=`<div class="k">${kick}</div><h3>${head}</h3>${extra}`;el.classList.add('in');
+}
+function legend(st){
+ $('mleg').innerHTML=ROUTES.map((r,i)=>{const on=(st.cur||[]).includes(r.id),past=!on&&i<=st.trail;
+  return `<span class="${r.d?'d ':''}${on?'on':past?'past':'later'}" style="--c:${r.c}">${r.lab}</span>`}).join('');
+}
 function setCap(key){
- const st=STEPS[key],n=ORDER.indexOf(key)+1;
- const rs=(st.cur||[]).map(id=>ROUTES[RI[id]]);
- $('mcap').innerHTML=`<b>${st.cap}</b>`+rs.map(r=>`<span class="${r.d?'d':''}" style="--c:${r.c}">${r.lab}</span>`).join('')+`<em class="stepn">Map ${n} of ${ORDER.length}</em>`;
+ const st=STEPS[key],n=ORDER.indexOf(key)+1,m=st.cap.match(/^([^:]{2,30}): (.*)$/);
+ title(`Map ${n} of ${ORDER.length}${m?' · '+m[1]:''}`,m?m[2].charAt(0).toUpperCase()+m[2].slice(1):st.cap);legend(st);
 }
 function bounds(ids){const b=new maplibregl.LngLatBounds();ids.forEach(id=>routeCoords(ROUTES[RI[id]]).forEach(c=>b.extend(c)));return b}
 function go(key){
@@ -430,7 +452,7 @@ try{
 function showPlace(k,el){
  if(!PL[k])return;document.querySelectorAll('.pl.on').forEach(x=>x.classList.remove('on'));if(el)el.classList.add('on');
  const n=ORDER.indexOf(want)+1;
- $('mcap').innerHTML=`<b>${PL[k][2]}</b>${PL[k][3]?`<span style="--c:#c2321c">${PL[k][3]}</span>`:''}<button type="button" class="back">Back to map ${n} of ${ORDER.length}</button>`;
+ title(`Place in the text${PL[k][3]?' · '+PL[k][3]:''}`,PL[k][2],`<button type="button" class="back">Back to map ${n} of ${ORDER.length}</button>`);
  $('mcap').querySelector('.back').onclick=()=>go(want);
  if(!ready)return;
  const w=map.getContainer().clientWidth;
