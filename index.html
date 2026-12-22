@@ -134,7 +134,7 @@ aside#drawer[hidden]{display:block;margin-right:-380px}
  <div class="find"><label for="q" style="position:absolute;left:-9999px">Find a person</label><input id="q" type="search" placeholder="Find a person" autocomplete="off"><div id="hits" role="listbox"></div></div>
 </div>
 <main>
- <div id="stage"><div id="FamilyChart"><div id="world"><svg width="1" height="1" aria-hidden="true"></svg></div></div><div id="names"></div><canvas id="mini" aria-label="Map of the whole tree. Click to move there."></canvas><div class="zoom" aria-label="Zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" class="fit" aria-label="Show the whole tree">All</button></div><div class="legend">Drag to move, scroll or pinch to zoom. Tap a surname or a person to go there.</div></div>
+ <div id="stage"><div id="FamilyChart"><div id="world"><svg width="1" height="1" aria-hidden="true"></svg></div></div><div id="names"></div><canvas id="mini" aria-label="Map of the whole tree. Click to move there."></canvas><div class="zoom" aria-label="Zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" class="fit" aria-label="Show the whole tree">All</button></div><div class="legend">Drag to move, scroll or pinch to zoom. Tap a surname or a person to go there. Rest the mouse on someone to see their line.</div></div>
  <aside id="drawer" hidden aria-live="polite"></aside>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
@@ -296,7 +296,8 @@ function mark(){
 }
 function light(ids,line=null){lit=ids;lineLit=line;mark()}
 const lightLine=k=>light(new Set(Object.keys(LINEOF).filter(x=>LINEOF[x]===k)),k);
-const lightFocus=()=>light(focus?pathOf(focus):null);
+let pinned=null;
+const lightFocus=()=>pinned?lightLine(pinned):light(focus?pathOf(focus):null);
 /* the view */
 const stage=$('FamilyChart'),sel=d3.select(stage);
 const zoom=d3.zoom().scaleExtent([.02,2]).clickDistance(5).on('zoom',e=>{T=e.transform;put();world.classList.toggle('far',T.k<.45);world.classList.toggle('dots',T.k<DOTS);names();mini()});
@@ -319,7 +320,7 @@ function goTo(b,{max=1,min=.02,dur=800,at}={}){
  if(!dur||matchMedia('(prefers-reduced-motion:reduce)').matches)sel.call(zoom.transform,t);else sel.transition().duration(dur).call(zoom.transform,t);
 }
 const around=ids=>{const n=ids.map(i=>L.nodes[i]).filter(Boolean);return {x0:Math.min(...n.map(X)),x1:Math.max(...n.map(m=>X(m)+m.w)),y0:Math.min(...n.map(Y)),y1:Math.max(...n.map(m=>Y(m)+(m.rows?46:ROW)))}};
-function showAll(dur=800){focus=null;$('drawer').hidden=true;lightFocus();goTo(box,{dur});if(location.hash)history.replaceState(null,'',location.pathname)}
+function showAll(dur=800){pinned=null;focus=null;$('drawer').hidden=true;lightFocus();goTo(box,{dur});if(location.hash)history.replaceState(null,'',location.pathname)}
 // close family if it fits at a size you can read, otherwise the person and whoever is near
 function frame(id,dur){
  const me=L.nodes[id],at={x:me.x,y:Y(me)+60},q=parents(id),near=[id,q.h,q.w,...spouses(id),...siblings(id),...children(id)].filter(x=>x&&L.nodes[x]);
@@ -327,10 +328,10 @@ function frame(id,dur){
  goTo(b,{max:1,min:k,at,dur});
 }
 function setFocus(id,{open=true,push=true,dur=900}={}){
- if(!P[id]||!L)return;focus=id;trail=[...trail.filter(x=>x!==id),id].slice(-6);
+ if(!P[id]||!L)return;pinned=null;focus=id;trail=[...trail.filter(x=>x!==id),id].slice(-6);
  unfold(id);if(open)openDrawer(id);crumbs();lightFocus();frame(id,dur);if(push)history.replaceState(null,'','#'+id);
 }
-function showLine(id,k){focus=null;$('drawer').hidden=true;const ids=Object.keys(LINEOF).filter(x=>LINEOF[x]===k);ids.forEach(unfold);lightLine(k);goTo(around(ids),{max:.9});history.replaceState(null,'',location.pathname)}
+function showLine(id,k){pinned=k;focus=null;$('drawer').hidden=true;const ids=Object.keys(LINEOF).filter(x=>LINEOF[x]===k);ids.forEach(unfold);lightLine(k);goTo(around(ids),{max:.9});history.replaceState(null,'',location.pathname)}
 function unfold(id){let n=0;while(!L.nodes[id]&&n++<20){const s=L.stubs.find(s=>s.ids.includes(id));if(!s)break;closed.delete(s.key);layout()}}
 function crumbs(){$('crumbs').innerHTML=trail.length?'<span class="lbl">Viewed</span>'+trail.map((id,i)=>`${i?'<span>›</span>':''}<button data-id="${id}" ${id===focus?'aria-current="true"':''}>${esc(nm(id))}</button>`).join(''):''}
 // fold or open a branch, keeping the person it hangs from still on screen
@@ -339,6 +340,11 @@ world.addEventListener('click',e=>{
  const o=e.target.closest('[data-open]'),f=e.target.closest('[data-fold]'),c=e.target.closest('.mz');
  if(o)toggle(o.dataset.open,L.stubs.find(s=>s.key===o.dataset.open).at);else if(f)toggle(f.dataset.fold,f.dataset.fold.split(':')[1]);else if(c)setFocus(c.dataset.id);
 });
+// resting the mouse on someone shows their path; moving away goes back to the person chosen
+{let t,line;const back=()=>{clearTimeout(t);if(line){line=null;lightFocus()}};
+ world.addEventListener('pointerover',e=>{const c=e.target.closest('.mz');if(e.pointerType!=='mouse'||e.buttons||!c)return;clearTimeout(t);t=setTimeout(()=>{line=c.dataset.id;light(pathOf(line))},140)});
+ world.addEventListener('pointerout',e=>{if(e.pointerType==='mouse'&&!e.relatedTarget?.closest?.('.mz')){clearTimeout(t);t=setTimeout(back,140)}});
+ world.addEventListener('click',()=>{clearTimeout(t);line=null})}
 /* surnames over the map when it is too small to read, and pointers to close family who are out of view */
 const sur=id=>{const a=(P[id]?.n||'').trim().split(/\s+/),l=a.pop()||'';return /unknown/i.test(l)||a.length<1||l.length<3?'':l};
 let GR=[];
