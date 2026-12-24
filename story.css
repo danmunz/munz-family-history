@@ -76,10 +76,11 @@ figcaption{color:var(--soft);margin-top:6px;font-size:15px;line-height:1.5}
 figure.doc{margin:26px 0}
 figure.doc a>img{display:block;width:100%;height:auto;border:1px solid var(--rule);background:#ccc}
 figure.doc a+a>img{margin-top:8px}
+figure.doc.fit>a{display:block;max-width:440px}
 figure.doc table{width:100%;border-collapse:collapse;margin:14px 0 8px;font-size:15.5px;line-height:1.35}
 figure.doc td,figure.doc th{padding:6px 10px 6px 0;border-bottom:1px solid var(--rule);vertical-align:top}
 figure.doc th{text-align:left;font-size:13px;color:var(--soft);font-weight:600}
-@media(max-width:700px){figure.doc>a{display:block;overflow-x:auto}figure.doc a>img{width:900px;max-width:none}figure.doc a:nth-of-type(2)>img{width:760px}}
+@media(max-width:700px){figure.doc>a{display:block;overflow-x:auto}figure.doc a>img{width:900px;max-width:none}figure.doc a:nth-of-type(2)>img{width:760px}figure.doc.fit a>img{width:100%}}
 
 /* the map column */
 .mapcol{position:sticky;top:56px;height:calc(100vh - 76px);display:flex;flex-direction:column;gap:10px;padding-top:14px}
@@ -138,6 +139,35 @@ figure.doc th{text-align:left;font-size:13px;color:var(--soft);font-weight:600}
 @media(min-width:1000px){.ft{position:relative}.ft ul.root{display:flex}.ft li{display:flex;flex-direction:column;align-items:center}
  .ft ul ul{display:flex;margin:30px 0 0}.ft ul ul>li{padding:0 8px}.ft ul ul>li::before,.ft ul ul>li:not(:last-child)::after{display:none}
  .ftl{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--ln);stroke-width:1.5}}
+
+/* a small family tree inside the story */
+figure.mt{--ln:color-mix(in srgb,var(--soft) 60%,transparent);margin:26px 0;padding:18px 16px 14px;border:1px solid var(--rule);border-radius:10px;font-family:"Instrument Sans",sans-serif}
+.mt>b{display:block;font-weight:700;font-size:15px;margin-bottom:12px}
+.mt ul{list-style:none;margin:0;padding:0}
+.mt .fp{font-size:14.5px;padding:6px 9px}.mt .fp.now{border-color:var(--accent);background:var(--panel)}
+.mt .two{display:grid;gap:0}.mt .two .fp+.fp{border-top:0;border-radius:0 0 7px 7px}.mt .two .fp:not(:last-child){border-radius:7px 7px 0 0}
+.mt>.two{width:max-content;min-width:150px;margin:0 auto}
+.mt .cols{margin-top:16px;display:grid;grid-auto-flow:column;grid-auto-columns:auto;gap:0 12px;position:relative}
+.mt .cols>li{position:relative;padding-top:16px}
+.mt .cols::before{content:"";position:absolute;left:50%;top:-16px;height:16px;border-left:1.5px solid var(--ln)}
+.mt .cols>li::before{content:"";position:absolute;top:0;left:-6px;right:-6px;border-top:1.5px solid var(--ln)}
+.mt .cols>li:first-child::before{left:50%}.mt .cols>li:last-child::before{right:50%}
+.mt .cols>li::after{content:"";position:absolute;top:0;left:50%;height:16px;border-left:1.5px solid var(--ln)}
+.mt .cols ul{margin:0 0 0 10px;border-left:1.5px solid var(--ln)}.mt .cols ul li{position:relative;padding:8px 0 0 12px}
+.mt .cols ul li::before{content:"";position:absolute;left:0;top:28px;width:12px;border-top:1.5px solid var(--ln)}
+.mt .cols ul li:last-child::after{content:"";position:absolute;left:-2px;top:29px;bottom:0;border-left:3px solid var(--bg)}
+.mt .cols>li:only-child{width:max-content;min-width:200px;justify-self:center}
+.mt figcaption{margin-top:14px}
+@media(max-width:560px){.mt .cols{grid-auto-flow:row;grid-auto-columns:1fr;gap:14px;margin-left:0}.mt>.two{margin:0}.mt .cols::before,.mt .cols>li::before,.mt .cols>li::after{display:none}.mt .cols>li{padding-top:0}}
+
+/* the large button to a spotlight */
+.spot{display:block;margin:28px 0;border:1.5px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--panel);color:var(--ink);text-decoration:none;transition:border-color .2s}
+.spot img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.spot span{display:block;padding:16px 20px 18px;font-size:18px;line-height:1.45}
+.spot small{display:block;font:700 12.5px "Instrument Sans",sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--accent)}
+.spot b{display:block;font:600 27px/1.25 "Newsreader",Georgia,serif;margin:3px 0 5px}
+.spot i{font-style:normal;color:var(--accent)}
+.spot:hover,.spot:focus-visible{border-color:var(--accent);outline:none}
 
 /* timeline */
 .tl{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr);gap:0 18px;font-size:17px;line-height:1.5}

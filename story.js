@@ -55,8 +55,8 @@ function bounds(ids){const b=new maplibregl.LngLatBounds();ids.forEach(id=>route
 const SPOTS=[8,30,54,80,110,145,185].flatMap((d,i)=>[[0,-1],[0,1],[1,0],[-1,0],[.7,-.7],[-.7,-.7],[.7,.7],[-.7,.7]].map(([x,y],j)=>({x,y,d,cost:i*10+j})));
 const GAP=5;
 const hit=(a,b)=>a.x0<b.x1+GAP&&b.x0<a.x1+GAP&&a.y0<b.y1+GAP&&b.y0<a.y1+GAP;
-// would the line from dot p to spot s run past another pin's dot d?
-const near=(p,s,d)=>{if(s.d<=8)return false;const n=Math.hypot(s.x,s.y),t=Math.max(0,Math.min(s.d,((d.x-p.x)*s.x+(d.y-p.y)*s.y)/n));return Math.hypot(p.x+s.x/n*t-d.x,p.y+s.y/n*t-d.y)<10};
+// would the line from dot p to spot s run past another pin's dot d? (dots that already touch, like Cologne and Antwerp on a world map, can't be told apart anyway)
+const near=(p,s,d)=>{if(s.d<=8||Math.hypot(p.x-d.x,p.y-d.y)<12)return false;const n=Math.hypot(s.x,s.y),t=Math.max(0,Math.min(s.d,((d.x-p.x)*s.x+(d.y-p.y)*s.y)/n));return Math.hypot(p.x+s.x/n*t-d.x,p.y+s.y/n*t-d.y)<10};
 let pinKey='';
 function setPins(keys){
  markers.forEach(m=>m.remove());pinKey='';
@@ -74,13 +74,29 @@ function layoutPins(fresh){
  const dots=markers.map(m=>{const p=map.project(m.at);return{x0:p.x-6,x1:p.x+6,y0:p.y-6,y1:p.y+6,x:p.x,y:p.y}});
  // the map's own buttons and credit line count as taken
  const taken=[...c.querySelectorAll('.maplibregl-ctrl')].map(e=>{const r=e.getBoundingClientRect();return{x0:r.left-frame.left,x1:r.right-frame.left,y0:r.top-frame.top,y1:r.bottom-frame.top}});
- markers.forEach((m,i)=>{
+ const ways=markers.map((m,i)=>{
   const w=m.box.offsetWidth,h=m.box.offsetHeight,p=dots[i],inView=p.x>=0&&p.x<=W&&p.y>=0&&p.y<=H;
   const box=s=>{const cx=p.x+s.x*s.d+Math.sign(s.x)*w/2,cy=p.y+s.y*s.d+Math.sign(s.y)*h/2;return{x0:cx-w/2,x1:cx+w/2,y0:cy-h/2,y1:cy+h/2}};
-  const free=(s,edge)=>{const b=box(s);return !(edge&&inView&&(b.x0<4||b.x1>W-4||b.y0<4||b.y1>H-4))&&!taken.some(t=>hit(b,t))&&!dots.some((d,j)=>j!==i&&(hit(b,d)||(edge&&near(p,s,d))))};
-  // while the map moves, stay put unless the spot is no longer free, so labels don't flicker
-  const s=(!fresh&&m.spot&&free(m.spot,true)&&m.spot)||SPOTS.find(s=>free(s,true))||SPOTS.find(s=>free(s,false))||SPOTS[0];
-  m.spot=s;const b=box(s);taken.push(b);
+  const free=(s,edge,used)=>{const b=box(s);return !(edge&&inView&&(b.x0<4||b.x1>W-4||b.y0<4||b.y1>H-4))&&!used.some(t=>hit(b,t))&&!dots.some((d,j)=>j!==i&&(hit(b,d)||(edge&&near(p,s,d))))};
+  return {w,h,p,box,free};
+ });
+ // place the labels one after another. When a label is left without a good spot, another order may still fit them all
+ const place=order=>{
+  const used=[...taken],spots=[];let bad=0;
+  for(const i of order){
+   const {box,free}=ways[i],m=markers[i];
+   // while the map moves, stay put unless the spot is no longer free, so labels don't flicker
+   let s=(!fresh&&m.spot&&free(m.spot,true,used)&&m.spot)||SPOTS.find(s=>free(s,true,used));
+   if(!s){bad++;s=SPOTS.find(s=>free(s,false,used))||SPOTS[0]}
+   spots[i]=s;used.push(box(s));
+  }
+  return {spots,bad};
+ };
+ const all=markers.map((_,i)=>i),by=f=>[...all].sort((a,b)=>f(dots[a])-f(dots[b]));
+ let best=place(all);
+ for(const order of [[...all].reverse(),by(d=>d.x),by(d=>-d.x),by(d=>d.y),by(d=>-d.y)]){if(!best.bad)break;const t=place(order);if(t.bad<best.bad)best=t}
+ markers.forEach((m,i)=>{
+  const {w,h,p,box}=ways[i],s=m.spot=best.spots[i],b=box(s);
   const ox=b.x0-p.x,oy=b.y0-p.y;m.box.style.transform=`translate(${ox}px,${oy}px)`;
   m.lead.style.width=(s.d>8?s.d:0)+'px';m.lead.style.transform=`rotate(${Math.atan2(s.y,s.x)}rad)`;
   m.mid=[ox+w/2,oy+h/2];m.size=[w,h];
