@@ -3,25 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Family tree · Munz family history</title>
+<title>Family tree · The Munz family</title>
 <meta name="description" content="An explorable map of the whole family. Every branch stays in view. Pick a person to light up their ancestors, descendants and close family, and to open their story.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
 <style>
-:root{color-scheme:light dark;/* Harbour (light) / Evening (dark) */
- --bg:light-dark(#f6f8f8,#1f2b35);--canvas:light-dark(#edf2f4,#1b262f);--panel:light-dark(#ffffff,#263540);--card:light-dark(#ffffff,#293844);
- --ink:light-dark(#1a2631,#f3ede2);--soft:light-dark(#52616d,#bdb5a7);--rule:light-dark(#d3dde2,#3a4a57);--hot:light-dark(#1d6a86,#eaa95e);
- --deep:light-dark(#1a2631,#18232c);--nav-ink:#f3f1ec;--none:light-dark(#7d8b96,#a9b4bd);--link:light-dark(#a3b2bc,#5d6f7c);--dim:light-dark(#f1f4f5,#212d37);
+:root{/* the tree's own colors. The shared ones are in site.css */
+ --canvas:light-dark(#edf2f4,#1b262f);--panel:light-dark(#ffffff,#263540);--card:light-dark(#ffffff,#293844);--none:light-dark(#7d8b96,#a9b4bd);--link:light-dark(#a3b2bc,#5d6f7c);--dim:light-dark(#f1f4f5,#212d37);
  --shadow:light-dark(#1a263122,#0008);--on-c:light-dark(#ffffff,#1f2b35)}
-*{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Instrument Sans",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
-a{color:inherit}
 button{font:inherit;color:inherit}
-nav{background:var(--deep);color:var(--nav-ink);display:flex;gap:4px 18px;align-items:center;padding:10px max(3vw,16px);overflow-x:auto;white-space:nowrap;font-size:15px;border-bottom:1px solid var(--rule);flex:none}
-nav b{font:600 19px "Newsreader",Georgia,serif;margin-right:12px;flex:none}
-nav a{text-decoration:none;opacity:.75;padding:8px 0;flex:none}nav a[aria-current]{opacity:1;border-bottom:2px solid light-dark(#7cc3dc,#eaa95e)}nav a:hover{opacity:1}
 .bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px max(3vw,16px);border-bottom:1px solid var(--rule);flex:none}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font-size:15px;flex:1 1 100%}
 .crumbs button{background:none;border:0;padding:6px 6px;border-radius:6px;cursor:pointer;color:var(--soft);min-height:36px}
@@ -33,17 +27,17 @@ nav a{text-decoration:none;opacity:.75;padding:8px 0;flex:none}nav a[aria-curren
 .seg button{background:none;border:0;min-width:40px;min-height:40px;cursor:pointer;font-weight:600}
 .seg button+button{border-left:1px solid var(--rule)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.seg button:focus-visible{outline:2px solid var(--hot);outline-offset:-2px}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .lines{display:flex;gap:6px;flex-wrap:wrap}
 .lb{background:none;border:1.5px solid var(--c);border-radius:99px;padding:6px 12px;min-height:40px;cursor:pointer;font-size:14px;font-weight:600}
 .lb::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px}
 .lb:hover,.lb:focus-visible{background:color-mix(in srgb,var(--c) 22%,transparent);outline:none}
 .find{position:relative}
 #q{font:16px "Instrument Sans",sans-serif;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:9px 12px;width:210px;min-height:40px}
-#q:focus-visible{outline:2px solid var(--hot)}
+#q:focus-visible{outline:2px solid var(--accent)}
 #hits{position:absolute;top:44px;right:0;width:280px;max-height:320px;overflow:auto;background:var(--panel);border:1px solid var(--rule);border-radius:8px;z-index:20;display:none}
-#hits button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 12px;cursor:pointer}
-#hits button:hover,#hits button:focus-visible{background:var(--rule);outline:none}
+#hits button,#hits a{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 12px;cursor:pointer;text-decoration:none}
+#hits button:hover,#hits button:focus-visible,#hits a:hover,#hits a:focus-visible{background:var(--rule);outline:none}
 #hits small{color:var(--soft);display:block}
 main{flex:1;display:flex;min-height:0;width:100%;overflow:hidden}
 #stage{flex:1;position:relative;overflow:hidden}
@@ -71,9 +65,9 @@ main{flex:1;display:flex;min-height:0;width:100%;overflow:hidden}
 #world.lit .link:not(.hot){opacity:.45}
 .link.hot{stroke:var(--hc);stroke-width:2.8px}
 .stub{position:absolute;left:0;top:0;width:200px;min-height:46px;border:1.5px dashed var(--none);border-radius:9px;background:var(--bg);color:var(--ink);font:600 14.5px/1.3 "Instrument Sans",sans-serif;padding:7px 10px;cursor:pointer;text-align:left;transition:transform .5s}
-.stub small{display:block;font-weight:400;color:var(--soft);font-size:13px}.stub:hover,.stub:focus-visible{border-color:var(--hot);outline:none}
+.stub small{display:block;font-weight:400;color:var(--soft);font-size:13px}.stub:hover,.stub:focus-visible{border-color:var(--accent);outline:none}
 .fold{position:absolute;left:-12px;top:-12px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--link);background:var(--bg);color:var(--soft);font:600 16px/19px "Instrument Sans",sans-serif;padding:0;cursor:pointer;transition:transform .5s;z-index:1}
-.fold:hover,.fold:focus-visible{border-color:var(--hot);color:var(--ink);outline:none}
+.fold:hover,.fold:focus-visible{border-color:var(--accent);color:var(--ink);outline:none}
 /* further out: names only, then blocks of colour with surnames over them */
 .far .mz>:not(.n),.far .fold{display:none}.far .mz{height:126px;display:flex;align-items:center;border-left-width:12px;padding:4px 8px}.far .mz .n,.far .mz.me .n{font-size:32px;line-height:1.05;overflow:hidden}
 .far .mz.mini{height:46px}.far .mz.mini .n{font-size:26px}
@@ -83,7 +77,7 @@ main{flex:1;display:flex;min-height:0;width:100%;overflow:hidden}
 .dots #world.lit .mz:not(.on),#world.dots.lit .mz:not(.on){background:color-mix(in srgb,var(--none) 38%,var(--canvas));border-color:transparent}
 #names{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #names button{position:absolute;left:0;top:0;pointer-events:auto;background:color-mix(in srgb,var(--canvas) 82%,transparent);border:0;border-radius:6px;padding:2px 6px;font:600 15px/1.2 "Instrument Sans",sans-serif;color:var(--ink);white-space:nowrap;cursor:pointer}
-#names button:hover,#names button:focus-visible{background:var(--panel);outline:2px solid var(--hot)}
+#names button:hover,#names button:focus-visible{background:var(--panel);outline:2px solid var(--accent)}
 #names .off{color:var(--soft)}
 #names .way{background:var(--panel);border:1px solid var(--rule);font-size:13.5px;padding:7px 10px;border-radius:99px;box-shadow:0 1px 4px var(--shadow)}
 #names .way span{color:var(--soft);font-weight:400}
@@ -91,7 +85,7 @@ main{flex:1;display:flex;min-height:0;width:100%;overflow:hidden}
 .zoom{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;gap:6px;z-index:5}
 .zoom button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);font:600 20px/1 "Instrument Sans",sans-serif;cursor:pointer}
 .zoom button.fit{font-size:13px}
-.zoom button:hover,.zoom button:focus-visible{border-color:var(--hot);outline:none}
+.zoom button:hover,.zoom button:focus-visible{border-color:var(--accent);outline:none}
 .legend{position:absolute;left:16px;top:10px;font-size:13px;color:var(--soft);pointer-events:none;max-width:min(80%,620px);background:color-mix(in srgb,var(--canvas) 88%,transparent);padding:4px 8px;border-radius:8px}
 aside#drawer{width:380px;flex:none;border-left:1px solid var(--rule);background:var(--panel);overflow:auto;padding:20px 22px;transition:margin .35s}
 aside#drawer[hidden]{display:block;margin-right:-380px}
@@ -105,7 +99,7 @@ aside#drawer[hidden]{display:block;margin-right:-380px}
 #drawer .fam{display:flex;flex-wrap:wrap;gap:6px}
 #drawer .fam button{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px;text-align:left;min-height:40px}
 #drawer .fam button small{display:block;color:var(--soft);font-size:12px}
-#drawer .fam button:hover,#drawer .fam button:focus-visible{border-color:var(--hot);outline:none}
+#drawer .fam button:hover,#drawer .fam button:focus-visible{border-color:var(--accent);outline:none}
 #drawer .x{float:right;background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:var(--soft);min-width:44px;min-height:44px;margin:-10px -12px 0 0}
 #drawer .act{background:none;border:1.5px solid var(--ink);border-radius:8px;padding:9px 12px;cursor:pointer;font-weight:600;min-height:44px;margin-top:6px}
 @media(max-width:760px){
@@ -123,15 +117,37 @@ aside#drawer[hidden]{display:block;margin-right:-380px}
 }
 @media(prefers-reduced-motion:reduce){.blk{transition:opacity .2s}}
 .crumbs .lbl{color:var(--soft);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:4px}
-.lines .lg{color:var(--soft);font-size:12px;align-self:center}
 </style>
 </head>
 <body>
-<nav aria-label="Site"><b>The Munz family</b><a href="index.html" aria-current="page">Family tree</a><a href="plonchak.html">The Plonchak line</a><a href="plonchak.html#how">How this works</a></nav>
+<nav class="site" aria-label="Site"><a class="name" href="index.html">The Munz family</a><a href="index.html" aria-current="page">Family tree</a><button type="button" popovertarget="menu"><span>Stories</span><i aria-hidden="true">▾</i></button><a href="how.html">How this works</a></nav>
+<div id="menu" popover aria-label="Stories and families" onbeforetoggle="this.style.setProperty('--top',Math.max(0,this.previousElementSibling.getBoundingClientRect().bottom)+'px')" onclick="if(event.target.closest('a'))this.hidePopover()">
+ <button type="button" class="x" popovertarget="menu" popovertargetaction="hide" aria-label="Close">×</button>
+ <div class="ms">
+  <p class="mh"><a href="stories.html">Family stories</a></p>
+  <ul class="dirs">
+  <li class="dir" style="--c:light-dark(#a87412,#eaa95e)"><img src="img/scythia-liverpool.jpg" width="1280" height="806" alt="The Cunard liner Scythia at the landing stage in Liverpool" loading="lazy"><div>
+   <p class="t"><a href="plonchak.html">The Plonchak line</a></p>
+   <p class="r">Różan to New York via Omsk and Minsk, <span>1907–1928</span></p>
+   <p class="sum">Mendel Plonchak left Różan for New York in 1907. His son Harry was in Omsk, in Siberia, by 1918, and reached New York with his wife and four children in 1928.</p>
+  </div>
+  <div class="secs-in"><p class="h">Sections</p><ul class="secl"><li><a href="plonchak.html#s-origins">Origins in Różan<small>Before 1907</small></a></li><li><a href="plonchak.html#s-mendel">Mendel emigrates to New York<small>1907–1922</small></a></li><li><a href="plonchak.html#s-war">From Różan to Omsk<small>By 1918</small></a></li><li><a href="plonchak.html#s-omsk">Three children born in Omsk<small>1918–1923</small></a></li><li><a href="plonchak.html#s-minsk">Minsk, visas in Riga, and the crossing<small>1923–1928</small></a></li><li><a href="plonchak.html#s-bronx">Manhattan and the Bronx<small>1928 onward</small></a></li></ul></div></li>
+  </ul>
+ </div>
+  <div class="mr">
+  <p class="mh">Other families</p>
+  <p>No stories about them yet. Each name opens that line on the tree.</p>
+  <ul class="chips"><li><a style="--c:light-dark(#c0532a,#ef8a63)" class="b" href="index.html#I34175978632">Munz / Lampel</a></li><li><a style="--c:light-dark(#2a8466,#6cc7a8)" class="b" href="index.html#I242142772219">Wilder / Lebert</a></li><li><a style="--c:light-dark(#3a6db3,#93b8ee)" class="b" href="index.html#I34175978780">Kirschner / Prince</a></li></ul>
+  <p class="mh">Family names</p>
+  <p>Pick a name to light up everyone who has it on the tree.</p>
+  <ul class="chips"><li><a href="index.html#name=Ader">Ader</a></li><li><a href="index.html#name=Benesch">Benesch</a></li><li><a href="index.html#name=Brown">Brown</a></li><li><a href="index.html#name=Kirschner">Kirschner</a></li><li><a href="index.html#name=Munz">Munz</a></li><li><a href="index.html#name=Orgel">Orgel</a></li><li><a href="index.html#name=Plonchak">Plonchak</a></li><li><a href="index.html#name=Prince">Prince</a></li><li><a href="index.html#name=Ross">Ross</a></li><li><a href="index.html#name=Sandell">Sandell</a></li><li><a href="index.html#name=Seidman">Seidman</a></li><li><a href="index.html#name=Stephenson">Stephenson</a></li><li><a href="index.html#name=Weissmann">Weissmann</a></li><li><a href="index.html#name=Wilder">Wilder</a></li></ul>
+  <p><a class="all" href="stories.html#names">All 91 family names</a></p>
+ </div>
+</div>
 <div class="bar">
  <div class="crumbs" id="crumbs" aria-label="People viewed recently"></div>
  <div class="lines" id="lines" aria-label="Show a family line"></div>
- <div class="find"><label for="q" style="position:absolute;left:-9999px">Find a person</label><input id="q" type="search" placeholder="Find a person" autocomplete="off"><div id="hits" role="listbox"></div></div>
+ <div class="find"><label for="q" style="position:absolute;left:-9999px">Find a person or story</label><input id="q" type="search" placeholder="Find a person or story" autocomplete="off"><div id="hits" role="listbox"></div></div>
 </div>
 <main>
  <div id="stage"><div id="FamilyChart"><div id="world"><svg width="1" height="1" aria-hidden="true"></svg></div></div><div id="names"></div><canvas id="mini" aria-label="Map of the whole tree. Click to move there."></canvas><div class="zoom" aria-label="Zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" class="fit" aria-label="Show the whole tree">All</button></div><div class="legend">Drag to move, scroll or pinch to zoom. Tap a surname or a person to go there. Rest the mouse on someone to see their line.</div></div>
@@ -143,34 +159,20 @@ aside#drawer[hidden]{display:block;margin-right:-380px}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* ---------- site configuration ----------
-   Everything family-specific lives here, so new branches (Jen's family, the Orgels, ...) are added as data.
-   layoutFrom: the person the layout is worked out from. It only decides how the map is arranged. The page opens on the whole tree.
-   named:  living people who have agreed to be shown by full name (other living people show as initial + surname).
-   lines:  family lines. Each tags the people in `from`, their ancestors, and those people's brothers, sisters and
-           descendants with the line's colour.
-           `group` gathers lines under a heading in the line picker.
-   chapters: narrative pages, and the section of each page that tells a person's story. */
-const SITE={
- layoutFrom:'I34175978630',
- named:{},
- lines:[
-  {k:'munz',n:'Munz / Lampel',c:['#c0532a','#ef8a63'],from:['I34175978632'],group:'Dan\u2019s family'},
-  {k:'wilder',n:'Wilder / Lebert',c:['#2a8466','#6cc7a8'],from:['I242142772219'],group:'Dan\u2019s family'},
-  {k:'kirschner',n:'Kirschner / Prince',c:['#3a6db3','#93b8ee'],from:['I34175978780'],group:'Dan\u2019s family'},
-  {k:'plonchak',n:'Plonchak / Denda',c:['#a87412','#eaa95e'],from:['I34175978782'],group:'Dan\u2019s family'}],
- chapters:[
-  {href:'plonchak.html',title:'The Plonchak line',people:{I242142997970:'s-mendel',I242142747247:'s-omsk',I9000004:'s-origins',I9000005:'s-origins',I242142744865:'s-minsk',I242142744866:'s-minsk',I34175978782:'s-omsk',I9000006:'s-mendel',I242142999333:'s-omsk',I242142999331:'s-omsk',I242142745051:'s-omsk',I242142745049:'s-omsk'}}]
-};
-const LINES=SITE.lines;
-const CH={};SITE.chapters.forEach(c=>Object.entries(c.people).forEach(([id,sec])=>{(CH[id]=CH[id]||[]).push({href:`${c.href}#${sec}`,title:c.title})}));
-// a line colour is one value, or [light mode, dark mode]
-document.documentElement.style.cssText+=LINES.map(l=>`--${l.k}:${Array.isArray(l.c)?`light-dark(${l.c[0]},${l.c[1]})`:l.c}`).join(';');
-const CORR={I242142744865:'Records give Harry\u2019s birth year as anything from 1892 to 1896.'};
+/* Everything about this family comes from two files the build makes: people.json (the tree) and site.json (lines, stories, notes on
+   cards and surnames, from site/register.json and site/people.json). New branches and stories are added there, not here.
+   SITE.layoutFrom is the person the layout is worked out from. It only decides how the map is arranged. The page opens on the whole tree. */
+let SITE,LINES=[],CH={},CORR={};
+function setUp(d){
+ SITE=d;LINES=d.lines;CORR=d.notes;
+ for(const id in d.told)CH[id]=d.told[id].map(([n,sec])=>({...d.pages[n],href:`${d.pages[n].href}#${sec}`})).sort((a,b)=>(b.kind==='spotlight')-(a.kind==='spotlight'));
+ document.documentElement.style.cssText+=LINES.map(l=>`--${l.k}:light-dark(${l.c[0]},${l.c[1]})`).join(';');
+ $('lines').innerHTML=LINES.map(l=>`<button class="lb" style="--c:var(--${l.k})" data-id="${l.from[0]}" data-l="${l.k}" title="Show this line">${esc(l.n)}</button>`).join('');
+}
 let P={},F={},LINEOF={},focus=null,trail=[];
 
 const yr=s=>(String(s||'').match(/1[5-9]\d\d|20\d\d/g)||[]).pop()||'';
-const nm=id=>SITE.named[id]||P[id]?.n||'?';
+const nm=id=>P[id]?.n||'?';
 const years=p=>!p||p.l?'':yr(p.d)?`${yr(p.b)||'?'}–${yr(p.d)}`:yr(p.b)?`b. ${yr(p.b)}`:'';
 const US=/^(usa|us|united states( of america)?)$/i;
 function where(s){
@@ -239,7 +241,7 @@ function layout(){
  cards();lines();groups();
 }
 function cardHtml(id,mini){
- const p=P[id],liv=!SITE.named[id]&&p.l,b=where(p.bp),dd=where(p.dp),ch=CH[id]?'<span class="ch">Story</span>':'',ys=years(p);
+ const p=P[id],liv=p.l,b=where(p.bp),dd=where(p.dp),ch=CH[id]?`<span class="ch">${CH[id][0].kind==='spotlight'?'Spotlight':'Story'}</span>`:'',ys=years(p);
  return `<div class="n">${esc(nm(id))}</div>${ys||ch?`<div class="y"><span>${esc(ys)}</span>${ch}</div>`:''}${!mini&&!liv&&b?`<div class="p" title="${esc(p.bp)}"><b>Born</b>${esc(b)}</div>`:''}${!mini&&!liv&&dd?`<div class="p" title="${esc(p.dp)}"><b>Died</b>${esc(dd)}</div>`:''}`;
 }
 function cards(){
@@ -247,7 +249,7 @@ function cards(){
   const n=L.nodes[id];if(!n){el[id]?.remove();delete el[id];continue}
   let e=el[id];const mini=!!n.rows;
   if(!e){e=el[id]=document.createElement('div');e.dataset.id=id;e.style.setProperty('--c',col(id));e.innerHTML=cardHtml(id,mini);world.append(e)}
-  e.className=`mz${mini?' mini':''}${P[id].l&&!SITE.named[id]?' living':''}`;e.style.transform=`translate(${X(n)}px,${Y(n)}px)`;
+  e.className=`mz${mini?' mini':''}${P[id].l?' living':''}`;e.style.transform=`translate(${X(n)}px,${Y(n)}px)`;
  }
  world.querySelectorAll('.stub,.fold').forEach(e=>e.remove());
  L.stubs.forEach(s=>{const b=document.createElement('button');b.type='button';b.className='stub';b.dataset.open=s.key;b.style.transform=`translate(${X(s)}px,${yOf[s.g]}px)`;
@@ -297,7 +299,7 @@ function mark(){
 function light(ids,line=null){lit=ids;lineLit=line;mark()}
 const lightLine=k=>light(new Set(Object.keys(LINEOF).filter(x=>LINEOF[x]===k)),k);
 let pinned=null;
-const lightFocus=()=>pinned?lightLine(pinned):light(focus?pathOf(focus):null);
+const lightFocus=()=>pinned instanceof Set?light(pinned):pinned?lightLine(pinned):light(focus?pathOf(focus):null);
 /* the view */
 const stage=$('FamilyChart'),sel=d3.select(stage);
 const zoom=d3.zoom().scaleExtent([.02,2]).clickDistance(5).on('zoom',e=>{T=e.transform;put();world.classList.toggle('far',T.k<.45);world.classList.toggle('dots',T.k<DOTS);names();mini()});
@@ -332,6 +334,8 @@ function setFocus(id,{open=true,push=true,dur=900}={}){
  unfold(id);if(open)openDrawer(id);crumbs();lightFocus();frame(id,dur);if(push)history.replaceState(null,'','#'+id);
 }
 function showLine(id,k){pinned=k;focus=null;$('drawer').hidden=true;const ids=Object.keys(LINEOF).filter(x=>LINEOF[x]===k);ids.forEach(unfold);lightLine(k);goTo(around(ids),{max:.9});history.replaceState(null,'',location.pathname)}
+// everyone with one surname, from a link such as index.html#name=Ader
+function showName(n,dur){const ids=(SITE.surnames[n]||[]).filter(x=>P[x]);if(!ids.length)return false;focus=null;$('drawer').hidden=true;ids.forEach(unfold);pinned=new Set(ids);lightFocus();goTo(around(ids),{max:.9,dur});return true}
 function unfold(id){let n=0;while(!L.nodes[id]&&n++<20){const s=L.stubs.find(s=>s.ids.includes(id));if(!s)break;closed.delete(s.key);layout()}}
 function crumbs(){$('crumbs').innerHTML=trail.length?'<span class="lbl">Viewed</span>'+trail.map((id,i)=>`${i?'<span>›</span>':''}<button data-id="${id}" ${id===focus?'aria-current="true"':''}>${esc(nm(id))}</button>`).join(''):''}
 // fold or open a branch, keeping the person it hangs from still on screen
@@ -411,18 +415,18 @@ $('drawer').addEventListener('click',e=>{
 /* ---------- controls ---------- */
 $('crumbs').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)setFocus(b.dataset.id)});
 $('zin').onclick=()=>zoomBy(1.5);$('zout').onclick=()=>zoomBy(1/1.5);$('zfit').onclick=()=>showAll();
-$('lines').innerHTML=[...new Set(LINES.map(l=>l.group||''))].map(g=>`${g&&new Set(LINES.map(l=>l.group)).size>1?`<span class="lg">${esc(g)}</span>`:''}`+LINES.filter(l=>(l.group||'')===g).map(l=>`<button class="lb" style="--c:var(--${l.k})" data-id="${l.from[0]}" data-l="${l.k}" title="Show this line">${esc(l.n)}</button>`).join('')).join('');
 $('lines').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)showLine(b.dataset.id,b.dataset.l)});
 $('lines').addEventListener('mouseover',e=>{const b=e.target.closest('[data-l]');if(b)lightLine(b.dataset.l)});
 $('lines').addEventListener('mouseout',()=>lightFocus());
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('drawer').hidden=true});
 // search
 $('q').addEventListener('input',()=>{const t=$('q').value.trim().toLowerCase();const h=$('hits');if(t.length<2){h.style.display='none';return}
- const r=Object.entries(P).filter(([k,v])=>!v.l&&v.n.toLowerCase().includes(t)).slice(0,20);
- h.innerHTML=r.length?r.map(([k,v])=>`<button data-id="${k}">${esc(v.n)}<small>${esc([years(v),place(v)].filter(Boolean).join(' · '))}</small></button>`).join(''):'<div style="padding:10px;color:var(--soft)">No one by that name</div>';h.style.display='block'});
+ const r=Object.entries(P).filter(([k,v])=>!v.l&&v.n.toLowerCase().includes(t)).slice(0,20),st=SITE.pages.filter(s=>(s.title+' '+s.about).toLowerCase().includes(t));
+ h.innerHTML=r.length||st.length?st.map(s=>`<a href="${s.href}">${esc(s.title)}<small>${s.kind==='spotlight'?'Spotlight':'Story'} · ${esc(s.about)}</small></a>`).join('')+r.map(([k,v])=>`<button data-id="${k}">${esc(v.n)}<small>${esc([years(v),place(v)].filter(Boolean).join(' · '))}</small></button>`).join(''):'<div style="padding:10px;color:var(--soft)">No person or story by that name</div>';h.style.display='block'});
 $('hits').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;$('hits').style.display='none';$('q').value='';const id=b.dataset.id;setFocus(id)});
-addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(P[id]&&id!==focus)setFocus(id,{push:false})});
-fetch('people.json').then(r=>r.json()).then(d=>{P=d.p;F=d.f;tagLines();layout();const h=location.hash.slice(1);if(P[h]){showAll(0);setFocus(h,{push:false,dur:0})}else showAll(0)});
+const nameIn=h=>h.startsWith('name=')?decodeURIComponent(h.slice(5)):'';
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(P[id]&&id!==focus)setFocus(id,{push:false});else if(nameIn(id))showName(nameIn(id))});
+Promise.all(['people.json','site.json'].map(f=>fetch(f).then(r=>r.json()))).then(([d,site])=>{P=d.p;F=d.f;setUp(site);tagLines();layout();const h=location.hash.slice(1);showAll(0);if(P[h])setFocus(h,{push:false,dur:0});else if(nameIn(h)&&showName(nameIn(h),0))history.replaceState(null,'','#'+h)});
 }
 </script>
 </body>
