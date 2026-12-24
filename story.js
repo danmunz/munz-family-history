@@ -179,7 +179,7 @@ let pop=null,popBtn=null;
 function closePop(){if(pop){pop.remove();pop=null;popBtn&&popBtn.setAttribute('aria-expanded','false');popBtn=null}}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button.tag[data-src]');
- if(!b){if(pop&&!e.target.closest('.srcpop'))closePop();if(e.target.closest('.srcpop .x'))closePop();return}
+ if(!b){if(pop&&!e.target.closest('.srcpop,a.who'))closePop();if(e.target.closest('.srcpop .x'))closePop();return}
  if(popBtn===b){closePop();return}closePop();
  const x=D.sources[+b.dataset.src],g=Object.keys(GRADE).find(c=>b.classList.contains(c));
  const lk=[x.u&&`<a href="${x.u}" target="_blank" rel="noopener">${x.ul||(b.classList.contains('t-ctx')?'Read the source':'See the record')}</a>`,x.m&&`<a href="${REPO+x.m}" target="_blank" rel="noopener">Saved copy</a>`,x.n&&`<a href="${REPO+x.n}${x.h?'#'+x.h:''}" target="_blank" rel="noopener">Research note</a>`].filter(Boolean).join('');
@@ -190,7 +190,26 @@ document.addEventListener('click',e=>{
  pop.style.left=Math.max(12,Math.min(r.left+scrollX,scrollX+innerWidth-pw-12))+'px';pop.style.top=(r.bottom+scrollY+8)+'px';
  pop.querySelector('a')?.focus({preventScroll:true});
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
+/* a name opens a card that says who the person is. The link in the card goes to the tree, which then offers the way back here */
+const text=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const keep=(k,v)=>{try{v===undefined?sessionStorage.removeItem(k):sessionStorage.setItem(k,JSON.stringify(v))}catch(e){}},kept=k=>{try{return JSON.parse(sessionStorage.getItem(k))}catch(e){return null}};
+const NAMES=[...document.querySelectorAll('a.who[data-who]')];
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a.who[data-who]'),x=a&&D.people[a.dataset.who];if(!x||e.metaKey||e.ctrlKey||e.shiftKey)return;
+ e.preventDefault();if(popBtn===a){closePop();return}closePop();
+ pop=document.createElement('div');pop.className='srcpop whocard';pop.setAttribute('role','dialog');pop.setAttribute('aria-label',x.n);
+ pop.innerHTML=`<button type="button" class="x" aria-label="Close">×</button><h3>${text(x.n)}</h3>${x.also?`<div class="soft">Also listed as ${text(x.also)}</div>`:''}${x.years?`<div class="soft">${text(x.years)}</div>`:''}${x.who?`<p>${text(x.who)}</p>`:''}<div class="lk"><a class="totree" href="${a.getAttribute('href')}">See ${text(x.n.split(' ')[0])} on the tree</a></div>`;
+ document.body.appendChild(pop);popBtn=a;a.setAttribute('aria-expanded','true');
+ const r=a.getBoundingClientRect(),pw=Math.min(340,innerWidth-24);pop.style.width=pw+'px';
+ pop.style.left=Math.max(12,Math.min(r.left+scrollX,scrollX+innerWidth-pw-12))+'px';
+ pop.style.top=(r.bottom+8+pop.offsetHeight>innerHeight&&r.top-8-pop.offsetHeight>50?r.top-8-pop.offsetHeight:r.bottom+8)+scrollY+'px';
+ pop.querySelector('.totree').onclick=()=>keep('from',{href:location.pathname.split('/').pop(),name:D.back,n:NAMES.indexOf(a),top:a.getBoundingClientRect().top});
+ pop.querySelector('.totree').focus({preventScroll:true});
+});
+// back from the tree: the name that was tapped is where it was on the screen
+{const f=kept('from'),a=f&&kept('return')&&f.href===location.pathname.split('/').pop()&&NAMES[f.n];keep('from');keep('return');
+ if(a){const put=()=>scrollTo({top:a.getBoundingClientRect().top+scrollY-f.top,behavior:'instant'});put();document.fonts?.ready.then(put)}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&pop){const b=popBtn;closePop();b?.focus({preventScroll:true})}});
 /* ---------- family diagram ---------- */
 /*: descent lines run from the middle of a couple to each child's own card, not to the spouse's */
 function famLines(){const ft=document.querySelector('.ft');if(!ft)return;ft.querySelector('.ftl')?.remove();if(innerWidth<1000)return;

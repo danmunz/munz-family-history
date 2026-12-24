@@ -18,6 +18,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Instrument S
 button{font:inherit;color:inherit}
 .bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px max(3vw,16px);border-bottom:1px solid var(--rule);flex:none}
 .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;font-size:15px;flex:1 1 100%}
+#from:not([hidden])+.crumbs{flex:1 1 0;min-width:0}
+#from{flex:none;color:var(--accent);font-weight:600;text-decoration:none;padding:7px 0;margin-right:6px}#from:hover,#from:focus-visible{text-decoration:underline;text-underline-offset:3px;outline:none}
 .crumbs button{background:none;border:0;padding:6px 6px;border-radius:6px;cursor:pointer;color:var(--soft);min-height:36px}
 .crumbs button:hover,.crumbs button:focus-visible{background:var(--panel);color:var(--ink);outline:none}
 .crumbs button[aria-current]{color:var(--ink);font-weight:600}
@@ -97,6 +99,7 @@ aside#drawer[hidden]{display:block;margin-right:-380px}
 #drawer .note{font-size:14px;color:light-dark(#8a3d1f,#ffc2a8);background:light-dark(#fbebe3,#3a2f2e);border-radius:6px;padding:8px 10px;margin-bottom:12px}
 #drawer .chap{display:block;background:var(--c);color:var(--on-c);font-weight:600;text-decoration:none;border-radius:8px;padding:12px 14px;margin:10px 0}
 #drawer .chap.other{background:none;color:inherit;border:1.5px solid var(--c);padding:10.5px 12.5px}
+#drawer .small{margin:18px 0 0;font-size:14.5px;color:var(--soft)}#drawer .small+.small{margin-top:8px}#drawer .small a{color:var(--accent);font-weight:600;text-underline-offset:3px}
 #drawer .fam{display:flex;flex-wrap:wrap;gap:6px}
 #drawer .fam button{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px;text-align:left;min-height:40px}
 #drawer .fam button small{display:block;color:var(--soft);font-size:12px}
@@ -127,10 +130,12 @@ aside#drawer[hidden]{display:block;margin-right:-380px}
  #q{width:100%}.find{flex:1}.legend{display:none}
  .lines{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px}.lb{flex:none}
  .bar{gap:6px 10px;padding:8px 12px}
+ #from:not([hidden])+.crumbs .lbl{display:none}
  .crumbs{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;font-size:14px}
  .depth{font-size:13px;gap:4px}.depth button{min-width:32px;min-height:36px;padding:0 6px}
  .lb{padding:6px 10px;font-size:14px}
- .home .legend{display:block;top:auto;bottom:6px;left:10px;max-width:none}
+ #lit:not([hidden]){display:block;max-width:calc(100% - 20px);left:10px}
+ .home .legend:not(#lit){display:block;top:auto;bottom:6px;left:10px;max-width:none}
  aside#drawer{max-height:46%}
  main:has(#drawer:not([hidden])) .zoom{bottom:calc(var(--dh,0px) + 10px)}main:has(#drawer:not([hidden])) .zoom button:not(.fit){display:none}      /* above the card, so the whole tree is one tap away */
  .find{flex:1 1 100%}
@@ -172,6 +177,7 @@ aside#drawer[hidden]{display:block;margin-right:-380px}
  </div>
 </div>
 <div class="bar">
+ <a id="from" hidden></a>
  <div class="crumbs" id="crumbs" aria-label="People viewed recently"></div>
  <div class="lines" id="lines" aria-label="Show a family line"></div>
  <div class="find"><label for="q" style="position:absolute;left:-9999px">Find a person or story</label><input id="q" type="search" placeholder="Find a person or story" autocomplete="off"><div id="hits" role="listbox"></div></div>
@@ -185,7 +191,7 @@ aside#drawer[hidden]{display:block;margin-right:-380px}
    <a class="go" style="--c:light-dark(#a87412,#eaa95e)" href="plonchak.html"><img src="img/scythia-liverpool.jpg" width="1280" height="806" alt="The Cunard liner Scythia on the water off Liverpool"><span><b>The Plonchak and Denda families</b><small>Różan to New York via Omsk and Minsk</small></span></a>
    <p class="hint">Or find someone you know: type a name in the search box, or <span class="mouse">click</span><span class="touch">tap</span> one on the tree.</p>
  </section>
- <div id="stage"><div id="FamilyChart"><div id="world"><svg width="1" height="1" aria-hidden="true"></svg></div></div><div id="names"></div><canvas id="mini" aria-label="Map of the whole tree. Click to move there."></canvas><div class="zoom" aria-label="Zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" class="fit" >Whole tree</button></div><div class="legend"><span class="mouse">Drag to move. Scroll to zoom. Click a name to see that family.</span><span class="touch">Drag to move. Pinch to zoom. Tap a name to see that family.</span></div></div>
+ <div id="stage"><div id="FamilyChart"><div id="world"><svg width="1" height="1" aria-hidden="true"></svg></div></div><div id="names"></div><canvas id="mini" aria-label="Map of the whole tree. Click to move there."></canvas><div class="zoom" aria-label="Zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" class="fit" >Whole tree</button></div><div class="legend"><span class="mouse">Drag to move. Scroll to zoom. Click a name to see that family.</span><span class="touch">Drag to move. Pinch to zoom. Tap a name to see that family.</span></div><div class="legend" id="lit" hidden></div></div>
  <aside id="drawer" hidden aria-live="polite"></aside>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
@@ -331,7 +337,8 @@ function mark(){
   if(hot)l.style.setProperty('--hc',lineLit?`var(--${lineLit})`:col(k||p.find(x=>LINEOF[x])||p[0]));});
  // lit lines on top
  svg.querySelectorAll('.link.hot').forEach(l=>svg.append(l));
- names();mini();document.querySelector('.legend').hidden=!!focus;
+ names();mini();document.querySelector('.legend').hidden=!home();
+ const s=$('lit');s.hidden=!pinned;if(pinned){const n=pinned instanceof Set?pinned.size:Object.values(LINEOF).filter(x=>x===pinned).length;s.textContent=pinned instanceof Set?`In color: everyone named ${pinned.name}, ${n===1?'1 person':n+' people'}`:`In color: the ${LINES.find(l=>l.k===pinned).n} families, ${n} people`}
 }
 function light(ids,line=null){lit=ids;lineLit=line;mark()}
 const lightLine=k=>light(new Set(Object.keys(LINEOF).filter(x=>LINEOF[x]===k)),k);
@@ -376,7 +383,7 @@ function setFocus(id,{open=true,push=true,dur=900}={}){
 }
 function showLine(k,{push=true,dur}={}){home(false);pinned=k;focus=null;$('drawer').hidden=true;const ids=Object.keys(LINEOF).filter(x=>LINEOF[x]===k);ids.forEach(unfold);lightLine(k);goTo(around(ids),{max:.9,dur});if(push)say('line='+k)}
 // everyone with one surname, from a link such as index.html#name=Ader
-function showName(n,dur){const ids=(SITE.surnames[n]||[]).filter(x=>P[x]);if(!ids.length)return false;home(false);focus=null;$('drawer').hidden=true;ids.forEach(unfold);pinned=new Set(ids);lightFocus();goTo(around(ids),{max:.9,dur});return true}
+function showName(n,dur){const ids=(SITE.surnames[n]||[]).filter(x=>P[x]);if(!ids.length)return false;home(false);focus=null;$('drawer').hidden=true;ids.forEach(unfold);pinned=new Set(ids);pinned.name=n;lightFocus();goTo(around(ids),{max:.9,dur});return true}
 function unfold(id){let n=0;while(!L.nodes[id]&&n++<20){const s=L.stubs.find(s=>s.ids.includes(id));if(!s)break;closed.delete(s.key);layout()}}
 function crumbs(){$('crumbs').innerHTML=trail.length?'<span class="lbl">Recently viewed</span>'+trail.map((id,i)=>`${i?'<span>›</span>':''}<button data-id="${id}" ${id===focus?'aria-current="true"':''}>${esc(nm(id))}</button>`).join(''):''}
 // fold or open a branch, keeping the person it hangs from still on screen
@@ -452,13 +459,22 @@ function openDrawer(id){
  const grp=(t,a)=>a.length?`<h3>${t}</h3><div class="fam">${a.map(chip).join('')}</div>`:'';
  const facts=`<dl>${[['Born',[p.b,p.bp].filter(Boolean).join(', ')],['Died',[p.d,p.dp].filter(Boolean).join(', ')],['Married',fams.map(f=>f.m).filter(Boolean).join('; ')]].filter(r=>r[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')||`<dd style="grid-column:1/-1;color:var(--soft)">${p.l===2?'Dates are not shown.':`We don’t know ${{M:'his',F:'her'}[p.s]||'their'} dates.`}</dd>`}</dl>`;
  d.style.setProperty('--c',col(id));
- d.innerHTML=`<button class="x" aria-label="Close">×</button><h2>${esc(nm(id))}</h2>${ALSO[id]?`<div class="also">Also listed as ${esc(ALSO[id])}</div>`:''}<div class="rel">${esc(relation(id,id===focus?trail[trail.length-2]:focus))}</div>${facts}${CORR[id]?`<div class="note">${esc(CORR[id])}</div>`:''}${(CH[id]||[]).map(c=>`<a class="chap${c.kind==='spotlight'&&c.person!==id?' other':''}" href="${c.href}">${esc(readAbout(c,id))} →</a>`).join('')}${grp('Parents',[q.h,q.w].filter(Boolean))}${grp(sp.length>1?'Spouses':'Spouse',sp)}${grp('Brothers and sisters',sib)}${grp('Children',kids)}`;
+ d.innerHTML=`<button class="x" aria-label="Close">×</button><h2>${esc(nm(id))}</h2>${ALSO[id]?`<div class="also">Also listed as ${esc(ALSO[id])}</div>`:''}<div class="rel">${esc(relation(id,id===focus?trail[trail.length-2]:focus))}</div>${facts}${CORR[id]?`<div class="note">${esc(CORR[id])}</div>`:''}${(CH[id]||[]).map(c=>`<a class="chap${c.kind==='spotlight'&&c.person!==id?' other':''}" href="${c.href}">${esc(readAbout(c,id))} →</a>`).join('')}${grp('Parents',[q.h,q.w].filter(Boolean))}${grp(sp.length>1?'Spouses':'Spouse',sp)}${grp('Brothers and sisters',sib)}${grp('Children',kids)}${p.l===2?'':`<p class="small">${esc(inColor(id))}</p><p class="small"><a href="how.html#memories">Do you know more about ${esc(nm(id).split(' ')[0])}?</a></p>`}`;
  d.hidden=false;d.scrollTop=0;document.body.style.setProperty('--dh',d.offsetHeight+'px');
 }
 $('drawer').addEventListener('click',e=>{
  if(e.target.closest('.x')){$('drawer').hidden=true;return}
  const b=e.target.closest('[data-id]');if(b){const id=b.dataset.id;setFocus(id)}
 });
+
+// which relatives are in color while this person is chosen
+function inColor(id){
+ const a=[ancestors(id).size>1&&'ancestors',descendants(id).size&&'descendants',spouses(id).length&&(spouses(id).length>1?'husbands and wives':P[spouses(id)[0]].s==='F'?'wife':P[spouses(id)[0]].s==='M'?'husband':'spouse'),siblings(id).length&&'brothers and sisters'].filter(Boolean);
+ return a.length?`In color on the tree: ${nm(id).split(' ')[0]}’s ${new Intl.ListFormat('en-US').format(a)}.`:'';
+}
+/* the way back to the story that led here. The story put its name and place in the tab's own storage */
+{let f=null;try{f=JSON.parse(sessionStorage.getItem('from'))}catch(e){}
+ if(f&&/^[\w-]+\.html$/.test(f.href)){const a=$('from');a.hidden=false;a.href=f.href;a.textContent=`← Back to ${f.name}`;a.onclick=()=>{try{sessionStorage.setItem('return','1')}catch(e){}}}}
 
 /* ---------- controls ---------- */
 $('crumbs').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)setFocus(b.dataset.id)});

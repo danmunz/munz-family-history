@@ -50,6 +50,16 @@ button.tag:hover,button.tag:focus-visible,button.tag[aria-expanded=true]{backgro
 .srcpop .lk a:hover{border-color:var(--accent)}
 .srcpop .x{position:absolute;right:6px;top:4px;border:0;background:none;font-size:22px;cursor:pointer;color:var(--soft);min-width:36px;min-height:36px}
 
+/* on trial: in a quiet section a Record label is a check mark. The other labels keep their words */
+.quiet button.t-rec{font-size:0;padding:0;width:21px;height:21px;margin:0 1px;border-color:color-mix(in srgb,currentColor 45%,transparent);vertical-align:-3px;position:relative}
+.quiet button.t-rec::before{content:"✓";font-size:12.5px;line-height:18px}.quiet button.t-rec::after{content:"";position:absolute;inset:-10px -4px}
+
+/* the card a name opens. On a phone it comes up from the bottom of the screen */
+.whocard h3{font-size:25px;margin:0 34px 2px 0}.whocard .soft{color:var(--soft)}.whocard p{margin:8px 0 14px}
+.whocard .lk a{padding-right:10px}
+@media(max-width:700px){.srcpop.whocard{position:fixed;left:0!important;right:0;top:auto!important;bottom:0;width:auto!important;max-width:none;border-width:1px 0 0;border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font-size:16px;box-shadow:0 -8px 30px #0004}
+ .whocard h3{font-size:27px}.whocard .x{min-width:44px;min-height:44px}.whocard .lk a{font-size:16px;padding:11px 16px;border:1.5px solid var(--ink)}}
+
 /* links in the text: Wikipedia and other sites, people (the tree) and places (the map) */
 .wp,.who{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:3px;text-decoration-thickness:1.5px}
 .who{text-decoration-style:dotted;text-decoration-thickness:2px}
