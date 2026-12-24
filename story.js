@@ -107,6 +107,8 @@ setCap(want);
 try{
  map=new maplibregl.Map({container:'smap',style:'https://tiles.openfreemap.org/styles/positron',attributionControl:{compact:true},center:[20,50],zoom:2,cooperativeGestures:true,dragRotate:false,pitchWithRotate:false});
  map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+ // the credits start folded behind the "i" button. MapLibre opens them once, when they arrive
+ {const box=$('smap'),fold=()=>{const c=box.querySelector('.maplibregl-compact-show');if(c){c.classList.remove('maplibregl-compact-show');c.removeAttribute('open');seen.disconnect()}},seen=new MutationObserver(fold);seen.observe(box,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});fold()}
  map.on('load',()=>{
   map.getStyle().layers.forEach(l=>{if(l.type==='symbol'&&l.layout&&l.layout['text-field'])map.setLayoutProperty(l.id,'text-field',['coalesce',['get','name:en'],['get','name_en'],['get','name:latin'],['get','name']])});
   map.addSource('routes',{type:'geojson',data:{type:'FeatureCollection',features:ROUTES.map(r=>({type:'Feature',properties:{id:r.id},geometry:{type:'LineString',coordinates:routeCoords(r)}}))}});

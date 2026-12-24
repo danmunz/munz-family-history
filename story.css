@@ -85,6 +85,9 @@ figure.doc th{text-align:left;font-size:13px;color:var(--soft);font-weight:600}
 .mapcol{position:sticky;top:56px;height:calc(100vh - 76px);display:flex;flex-direction:column;gap:10px;padding-top:14px}
 #smap{flex:1;border-radius:8px;overflow:hidden;background:var(--sea);font-size:15px}
 .maplibregl-ctrl-attrib{font-size:11px}
+#smap .maplibregl-ctrl-group,#smap .maplibregl-ctrl-attrib.maplibregl-compact{background:var(--bg);color:var(--ink)}
+#smap .maplibregl-ctrl-attrib a{color:inherit}#smap .maplibregl-ctrl-group button+button{border-top-color:var(--rule)}
+@media(prefers-color-scheme:dark){#smap :is(.maplibregl-ctrl-icon,.maplibregl-ctrl-attrib-button){filter:invert(1)}}
 .mtitle{min-height:76px;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
 .mtitle .k{font-size:13.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
 .mtitle h3{font-size:clamp(23px,2.2vw,29px);line-height:1.15;margin:3px 0 0}
