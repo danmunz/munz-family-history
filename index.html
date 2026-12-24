@@ -55,7 +55,6 @@ main{flex:1;display:flex;min-height:0;width:100%;overflow:hidden}
 .mz .ch{flex:none;font-size:12px;font-weight:600;line-height:17px;color:var(--on-c);background:var(--c);border-radius:99px;padding:0 7px}
 .mz.mini{height:46px;padding:4px 9px;display:flex;flex-direction:column;justify-content:center}
 .mz.mini .n{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mz.mini .y{font-size:12.5px;min-height:0;line-height:1.2}.mz.mini .ch{font-size:10.5px;line-height:14px;padding:0 6px}
-.mz.living{--c:var(--none);color:var(--soft)}
 .mz:hover{border-color:var(--c)}
 .mz.me{outline:3px solid var(--ink);outline-offset:1px;background:color-mix(in srgb,var(--c) 22%,var(--card));box-shadow:0 6px 20px var(--shadow);z-index:2}
 /* out of focus: grey, still there, still readable, still clickable */
@@ -173,7 +172,7 @@ let P={},F={},LINEOF={},focus=null,trail=[];
 
 const yr=s=>(String(s||'').match(/1[5-9]\d\d|20\d\d/g)||[]).pop()||'';
 const nm=id=>P[id]?.n||'?';
-const years=p=>!p||p.l?'':yr(p.d)?`${yr(p.b)||'?'}–${yr(p.d)}`:yr(p.b)?`b. ${yr(p.b)}`:'';
+const years=p=>!p?'':yr(p.d)?`${yr(p.b)||'?'}–${yr(p.d)}`:yr(p.b)?`b. ${yr(p.b)}`:'';
 const US=/^(usa|us|united states( of america)?)$/i;
 function where(s){
  const a=String(s||'').split(',').map(x=>x.trim()).filter(Boolean);if(!a.length)return '';
@@ -182,7 +181,7 @@ function where(s){
  if(a.length<2||a[0]===c)return a[0]===c?c:`${a[0]}, ${c}`.replace(/^, /,'');
  return `${a[0]}, ${c}`;
 }
-const place=p=>!p||p.l?'':where(p.bp);
+const place=p=>!p?'':where(p.bp);
 const parents=id=>{const p=P[id];const f=p&&F[p.c[0]];return {h:f?.h||null,w:f?.w||null,fam:!!f}};
 function tagLines(){
  const walk=(x,l)=>{if(!x||LINEOF[x])return;LINEOF[x]=l;const q=parents(x);walk(q.h,l);walk(q.w,l)};
@@ -241,15 +240,15 @@ function layout(){
  cards();lines();groups();
 }
 function cardHtml(id,mini){
- const p=P[id],liv=p.l,b=where(p.bp),dd=where(p.dp),ch=CH[id]?`<span class="ch">${CH[id][0].kind==='spotlight'?'Spotlight':'Story'}</span>`:'',ys=years(p);
- return `<div class="n">${esc(nm(id))}</div>${ys||ch?`<div class="y"><span>${esc(ys)}</span>${ch}</div>`:''}${!mini&&!liv&&b?`<div class="p" title="${esc(p.bp)}"><b>Born</b>${esc(b)}</div>`:''}${!mini&&!liv&&dd?`<div class="p" title="${esc(p.dp)}"><b>Died</b>${esc(dd)}</div>`:''}`;
+ const p=P[id],b=where(p.bp),dd=where(p.dp),ch=CH[id]?`<span class="ch">${CH[id][0].kind==='spotlight'?'Spotlight':'Story'}</span>`:'',ys=years(p);
+ return `<div class="n">${esc(nm(id))}</div>${ys||ch?`<div class="y"><span>${esc(ys)}</span>${ch}</div>`:''}${!mini&&b?`<div class="p" title="${esc(p.bp)}"><b>Born</b>${esc(b)}</div>`:''}${!mini&&dd?`<div class="p" title="${esc(p.dp)}"><b>Died</b>${esc(dd)}</div>`:''}`;
 }
 function cards(){
  for(const id in P){
   const n=L.nodes[id];if(!n){el[id]?.remove();delete el[id];continue}
   let e=el[id];const mini=!!n.rows;
   if(!e){e=el[id]=document.createElement('div');e.dataset.id=id;e.style.setProperty('--c',col(id));e.innerHTML=cardHtml(id,mini);world.append(e)}
-  e.className=`mz${mini?' mini':''}${P[id].l?' living':''}`;e.style.transform=`translate(${X(n)}px,${Y(n)}px)`;
+  e.className=`mz${mini?' mini':''}`;e.style.transform=`translate(${X(n)}px,${Y(n)}px)`;
  }
  world.querySelectorAll('.stub,.fold').forEach(e=>e.remove());
  L.stubs.forEach(s=>{const b=document.createElement('button');b.type='button';b.className='stub';b.dataset.open=s.key;b.style.transform=`translate(${X(s)}px,${yOf[s.g]}px)`;
@@ -383,7 +382,7 @@ function mini(){
  if(mc.width!==Math.round(w*d)){mc.width=Math.round(w*d);mc.height=Math.round(h*d)}
  const c=mc.getContext('2d'),sx=(w-12)/(box.x1-box.x0),sy=(h-12)/(box.y1-box.y0),mx=x=>6+(x-box.x0)*sx,my=y=>6+(y-box.y0)*sy;c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,w,h);
  const hue={};const color=k=>hue[k]=hue[k]||resolve(k);
- for(const id in L.nodes){const n=L.nodes[id],on=!lit||lit.has(id);c.globalAlpha=on?1:.35;c.fillStyle=color(on&&!P[id].l&&LINEOF[id]||'none');c.fillRect(mx(X(n)),my(Y(n)),Math.max(2,n.w*sx-.6),n.rows?1.6:4)}
+ for(const id in L.nodes){const n=L.nodes[id],on=!lit||lit.has(id);c.globalAlpha=on?1:.35;c.fillStyle=color(on&&LINEOF[id]||'none');c.fillRect(mx(X(n)),my(Y(n)),Math.max(2,n.w*sx-.6),n.rows?1.6:4)}
  c.globalAlpha=1;L.stubs.forEach(s=>{c.strokeStyle=color('none');c.strokeRect(mx(X(s)),my(yOf[s.g]),Math.max(3,s.w*sx),3)});
  const a=[T.invertX(0),fromY(0)],b=[T.invertX(room().W),fromY(room().H)],x0=Math.max(1,mx(a[0])),x1=Math.min(w-1,mx(b[0])),y0=Math.max(1,my(a[1])),y1=Math.min(h-1,my(b[1]));
  if(x1>x0&&y1>y0){c.strokeStyle=color('ink');c.lineWidth=1.5;c.strokeRect(x0,y0,x1-x0,y1-y0)}
@@ -402,7 +401,7 @@ function openDrawer(id){
  const sp=fams.map(f=>f.h===id?f.w:f.h).filter(Boolean),kids=fams.flatMap(f=>f.k);
  const chip=x=>`<button data-id="${x}">${esc(nm(x))}${years(P[x])?`<small>${esc(years(P[x]))}</small>`:''}</button>`;
  const grp=(t,a)=>a.length?`<h3>${t}</h3><div class="fam">${a.map(chip).join('')}</div>`:'';
- const facts=p.l?'<p style="color:var(--soft)">Details of living people are kept private.</p>':`<dl>${[['Born',[p.b,p.bp].filter(Boolean).join(', ')],['Died',[p.d,p.dp].filter(Boolean).join(', ')],['Married',fams.map(f=>f.m).filter(Boolean).join('; ')]].filter(r=>r[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')||'<dd style="grid-column:1/-1;color:var(--soft)">No dates recorded yet.</dd>'}</dl>`;
+ const facts=`<dl>${[['Born',[p.b,p.bp].filter(Boolean).join(', ')],['Died',[p.d,p.dp].filter(Boolean).join(', ')],['Married',fams.map(f=>f.m).filter(Boolean).join('; ')]].filter(r=>r[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')||'<dd style="grid-column:1/-1;color:var(--soft)">No dates recorded yet.</dd>'}</dl>`;
  d.style.setProperty('--c',col(id));
  d.innerHTML=`<button class="x" aria-label="Close">×</button><h2>${esc(nm(id))}</h2><div class="rel">${esc(relation(id,id===focus?trail[trail.length-2]:focus))}</div>${facts}${CORR[id]?`<div class="note">${esc(CORR[id])}</div>`:''}${(CH[id]||[]).map(c=>`<a class="chap" href="${c.href}">Read their story: ${esc(c.title)} →</a>`).join('')}${grp('Parents',[q.h,q.w].filter(Boolean))}${grp(sp.length>1?'Spouses':'Spouse',sp)}${grp('Brothers and sisters',sib)}${grp('Children',kids)}`;
  d.hidden=false;
@@ -421,7 +420,7 @@ $('lines').addEventListener('mouseout',()=>lightFocus());
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('drawer').hidden=true});
 // search
 $('q').addEventListener('input',()=>{const t=$('q').value.trim().toLowerCase();const h=$('hits');if(t.length<2){h.style.display='none';return}
- const r=Object.entries(P).filter(([k,v])=>!v.l&&v.n.toLowerCase().includes(t)).slice(0,20),st=SITE.pages.filter(s=>(s.title+' '+s.about).toLowerCase().includes(t));
+ const r=Object.entries(P).filter(([k,v])=>v.n.toLowerCase().includes(t)).slice(0,20),st=SITE.pages.filter(s=>(s.title+' '+s.about).toLowerCase().includes(t));
  h.innerHTML=r.length||st.length?st.map(s=>`<a href="${s.href}">${esc(s.title)}<small>${s.kind==='spotlight'?'Spotlight':'Story'} · ${esc(s.about)}</small></a>`).join('')+r.map(([k,v])=>`<button data-id="${k}">${esc(v.n)}<small>${esc([years(v),place(v)].filter(Boolean).join(' · '))}</small></button>`).join(''):'<div style="padding:10px;color:var(--soft)">No person or story by that name</div>';h.style.display='block'});
 $('hits').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;$('hits').style.display='none';$('q').value='';const id=b.dataset.id;setFocus(id)});
 const nameIn=h=>h.startsWith('name=')?decodeURIComponent(h.slice(5)):'';
