@@ -83,26 +83,45 @@ main{flex:1;display:flex;min-height:0;width:100%;overflow:hidden}
 #mini{position:absolute;left:16px;bottom:16px;width:min(340px,calc(100% - 96px));height:76px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--rule);border-radius:9px;z-index:5;cursor:pointer;touch-action:none}
 .zoom{position:absolute;right:16px;bottom:16px;display:flex;flex-direction:column;gap:6px;z-index:5}
 .zoom button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);font:600 20px/1 "Instrument Sans",sans-serif;cursor:pointer}
-.zoom button.fit{font-size:13px}
+.zoom button.fit{font-size:12.5px;line-height:1.2;width:44px;padding:0}
 .zoom button:hover,.zoom button:focus-visible{border-color:var(--accent);outline:none}
 .legend{position:absolute;left:16px;top:10px;font-size:13px;color:var(--soft);pointer-events:none;max-width:min(80%,620px);background:color-mix(in srgb,var(--canvas) 88%,transparent);padding:4px 8px;border-radius:8px}
 aside#drawer{width:380px;flex:none;border-left:1px solid var(--rule);background:var(--panel);overflow:auto;padding:20px 22px;transition:margin .35s}
 aside#drawer[hidden]{display:block;margin-right:-380px}
 #drawer h2{font:600 30px/1.1 "Newsreader",Georgia,serif;margin:0 0 4px}
+#drawer .also{color:var(--soft);font-size:15px;margin-bottom:6px}
 #drawer .rel{font-weight:600;color:var(--c);margin-bottom:14px}
 #drawer dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 14px;font-size:15px}
 #drawer dt{color:var(--soft)}#drawer dd{margin:0}
 #drawer h3{font-size:13px;color:var(--soft);font-weight:600;margin:18px 0 6px}
 #drawer .note{font-size:14px;color:light-dark(#8a3d1f,#ffc2a8);background:light-dark(#fbebe3,#3a2f2e);border-radius:6px;padding:8px 10px;margin-bottom:12px}
 #drawer .chap{display:block;background:var(--c);color:var(--on-c);font-weight:600;text-decoration:none;border-radius:8px;padding:12px 14px;margin:10px 0}
+#drawer .chap.other{background:none;color:inherit;border:1.5px solid var(--c);padding:10.5px 12.5px}
 #drawer .fam{display:flex;flex-wrap:wrap;gap:6px}
 #drawer .fam button{background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:6px 10px;cursor:pointer;font-size:14px;text-align:left;min-height:40px}
 #drawer .fam button small{display:block;color:var(--soft);font-size:12px}
 #drawer .fam button:hover,#drawer .fam button:focus-visible{border-color:var(--accent);outline:none}
 #drawer .x{float:right;background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:var(--soft);min-width:44px;min-height:44px;margin:-10px -12px 0 0}
 #drawer .act{background:none;border:1.5px solid var(--ink);border-radius:8px;padding:9px 12px;cursor:pointer;font-weight:600;min-height:44px;margin-top:6px}
+.touch{display:none}@media(hover:none){.mouse{display:none}.touch{display:inline}}
+/* the welcome: beside the tree until someone is chosen, and above it on a phone */
+#welcome{display:none;width:380px;flex:none;order:2;border-left:1px solid var(--rule);background:var(--panel);overflow:auto;padding:22px}
+.home #welcome{display:block}.home #drawer{display:none}
+#welcome h1{font:600 30px/1.1 "Newsreader",Georgia,serif;margin:0 0 6px}#welcome h2{font-size:14px;color:var(--soft);font-weight:600;margin:0 0 8px}
+#welcome p{margin:0 0 16px}#welcome .hint{color:var(--soft);font-size:15px;margin:16px 0 0}#welcome .all{font-weight:600;color:var(--accent)}
+#welcome .go{display:flex;gap:12px;align-items:center;margin:0 0 8px;padding:8px 12px 8px 8px;border:1.5px solid var(--c);border-radius:9px;background:color-mix(in srgb,var(--c) 8%,transparent);text-decoration:none}
+#welcome .go:hover,#welcome .go:focus-visible{background:color-mix(in srgb,var(--c) 20%,transparent);outline:none}
+#welcome .go img{width:52px;height:60px;object-fit:cover;border-radius:6px;flex:none}
+#welcome .go b{display:block;font:600 19px/1.2 "Newsreader",Georgia,serif}#welcome .go small{display:block;font-size:14px;line-height:1.3;color:var(--soft)}
 @media(max-width:760px){
+ .home main{display:contents}.home #stage{order:3}.home .bar{order:2;border-top:1px solid var(--rule)}
+ .home #welcome{order:1;width:auto;border:0;background:none;padding:14px 16px 10px;overflow:visible}.home :is(.lines,.zoom,#mini,.crumbs){display:none}
+ #welcome h1{font-size:26px;margin-bottom:4px}#welcome p{margin-bottom:10px}#welcome .hint{display:none}
  main{position:relative}
+}
+@media(max-width:760px) and (max-height:700px){#welcome h2{display:none}#welcome .go{padding-block:5px;margin-bottom:6px}#welcome .go img{width:42px;height:46px}.home #welcome{padding:10px 16px 6px}
+}
+@media(max-width:760px){
  aside#drawer{position:absolute;left:0;right:0;bottom:0;width:auto;max-height:58%;border-left:0;border-top:1px solid var(--rule);border-radius:14px 14px 0 0;z-index:10;box-shadow:0 -8px 30px var(--shadow)}
  aside#drawer[hidden]{display:none;margin:0}
  #q{width:100%}.find{flex:1}.legend{display:none}
@@ -111,14 +130,16 @@ aside#drawer[hidden]{display:block;margin-right:-380px}
  .crumbs{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;font-size:14px}
  .depth{font-size:13px;gap:4px}.depth button{min-width:32px;min-height:36px;padding:0 6px}
  .lb{padding:6px 10px;font-size:14px}
+ .home .legend{display:block;top:auto;bottom:6px;left:10px;max-width:none}
  aside#drawer{max-height:46%}
+ main:has(#drawer:not([hidden])) .zoom{bottom:calc(var(--dh,0px) + 10px)}main:has(#drawer:not([hidden])) .zoom button:not(.fit){display:none}      /* above the card, so the whole tree is one tap away */
  .find{flex:1 1 100%}
 }
 @media(prefers-reduced-motion:reduce){.blk{transition:opacity .2s}}
 .crumbs .lbl{color:var(--soft);font-size:12px;text-transform:uppercase;letter-spacing:.06em;margin-right:4px}
 </style>
 </head>
-<body>
+<body class="home">
 <nav class="site" aria-label="Site"><a class="name" href="index.html">The Munz family</a><a href="index.html" aria-current="page">Family tree</a><button type="button" popovertarget="menu"><span>Stories</span><i aria-hidden="true">▾</i></button><a href="how.html">How this works</a></nav>
 <div id="menu" popover aria-label="Stories and families" onbeforetoggle="this.style.setProperty('--top',Math.max(0,this.previousElementSibling.getBoundingClientRect().bottom)+'px')" onclick="if(event.target.closest('a'))this.hidePopover()">
  <button type="button" class="x" popovertarget="menu" popovertargetaction="hide" aria-label="Close">×</button>
@@ -133,7 +154,7 @@ aside#drawer[hidden]{display:block;margin-right:-380px}
   <div class="spots"><p class="h">Spotlight in this story</p><ul><li><a href="isidor.html"><img src="img/isidor-race-finish.jpg" width="664" height="432" alt="A runner in a pale shirt with a dark chest band and a round badge breaks the tape, ahead of three others, with officials beside the track" style="object-position:42% 50%" loading="lazy"><span><b>Isidor, sprinter and soldier</b><small>A Jewish champion runner in Germany, then a US Army sergeant.</small></span></a></li></ul></div>
   <div class="secs-in"><p class="h">Sections</p><ul class="secl"><li><a href="munz.html#s-niebylec">Eli and Rivka's children in Niebylec<small>1884–1914</small></a></li><li><a href="munz.html#s-cologne">Tobias, Rose and Adolf move to Cologne<small>1914–1927</small></a></li><li><a href="munz.html#s-tailors">Three tailors in Cologne<small>1925–1937</small></a></li><li><a href="munz.html#s-leaving">Rose's family and Isidor leave for New York<small>1937–1939</small></a></li><li><a href="munz.html#s-gone">What happened to Tobias and Sluwe<small>1938–1945</small></a></li><li><a href="munz.html#s-france">Adolf, Dora, Edith and Harry in France<small>1940–1943</small></a></li><li><a href="munz.html#s-newyork">The cousins in New York<small>1942–1977</small></a></li></ul></div></li>
   <li class="dir" style="--c:light-dark(#a87412,#eaa95e)"><img src="img/scythia-liverpool.jpg" width="1280" height="806" alt="The Cunard liner Scythia on the water off Liverpool" loading="lazy"><div>
-   <p class="t"><a href="plonchak.html">The Plonchak line</a></p>
+   <p class="t"><a href="plonchak.html">The Plonchak and Denda families</a></p>
    <p class="r">Różan to New York via Omsk and Minsk, <span>1907–1928</span></p>
    <p class="sum">Mendel Plonchak left Różan for New York in 1907. His son Harry was in Omsk, in Siberia, by 1918, and reached New York with his wife and four children in 1928.</p>
   </div>
@@ -156,7 +177,15 @@ aside#drawer[hidden]{display:block;margin-right:-380px}
  <div class="find"><label for="q" style="position:absolute;left:-9999px">Find a person or story</label><input id="q" type="search" placeholder="Find a person or story" autocomplete="off"><div id="hits" role="listbox"></div></div>
 </div>
 <main>
- <div id="stage"><div id="FamilyChart"><div id="world"><svg width="1" height="1" aria-hidden="true"></svg></div></div><div id="names"></div><canvas id="mini" aria-label="Map of the whole tree. Click to move there."></canvas><div class="zoom" aria-label="Zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" class="fit" aria-label="Show the whole tree">All</button></div><div class="legend">Drag to move, scroll or pinch to zoom. Tap a surname or a person to go there. Rest the mouse on someone to see their line.</div></div>
+ <section id="welcome">
+   <h1>The Munz family</h1>
+   <p>A family tree of 255 people, and the stories of how they got here.</p>
+   <h2>Start with a story</h2>
+   <a class="go" style="--c:light-dark(#c0532a,#ef8a63)" href="munz.html"><img src="img/isidor-card.jpg" width="754" height="454" alt="Green identification card with a photograph of a young man with dark wavy hair in a jacket and tie, signed Isidor Münz" style="object-position:88% 50%"><span><b>The Munz and Lampel families</b><small>Niebylec to New York via Cologne</small></span></a>
+   <a class="go" style="--c:light-dark(#a87412,#eaa95e)" href="plonchak.html"><img src="img/scythia-liverpool.jpg" width="1280" height="806" alt="The Cunard liner Scythia on the water off Liverpool"><span><b>The Plonchak and Denda families</b><small>Różan to New York via Omsk and Minsk</small></span></a>
+   <p class="hint">Or find someone you know: type a name in the search box, or <span class="mouse">click</span><span class="touch">tap</span> one on the tree.</p>
+ </section>
+ <div id="stage"><div id="FamilyChart"><div id="world"><svg width="1" height="1" aria-hidden="true"></svg></div></div><div id="names"></div><canvas id="mini" aria-label="Map of the whole tree. Click to move there."></canvas><div class="zoom" aria-label="Zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zfit" class="fit" >Whole tree</button></div><div class="legend"><span class="mouse">Drag to move. Scroll to zoom. Click a name to see that family.</span><span class="touch">Drag to move. Pinch to zoom. Tap a name to see that family.</span></div></div>
  <aside id="drawer" hidden aria-live="polite"></aside>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
@@ -168,10 +197,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 /* Everything about this family comes from two files the build makes: people.json (the tree) and site.json (lines, stories, notes on
    cards and surnames, from site/register.json and site/people.json). New branches and stories are added there, not here.
    SITE.layoutFrom is the person the layout is worked out from. It only decides how the map is arranged. The page opens on the whole tree. */
-let SITE,LINES=[],CH={},CORR={};
+// a person's own spotlight comes first, then the stories they are in, then other people's spotlights
+const rank=(c,id)=>c.person===id?0:c.kind==='story'?1:2;
+let SITE,LINES=[],CH={},CORR={},ALSO={};
 function setUp(d){
- SITE=d;LINES=d.lines;CORR=d.notes;
- for(const id in d.told)CH[id]=d.told[id].map(([n,sec])=>({...d.pages[n],href:`${d.pages[n].href}#${sec}`})).sort((a,b)=>(b.kind==='spotlight')-(a.kind==='spotlight'));
+ SITE=d;LINES=d.lines;CORR=d.notes;ALSO=d.also;
+ for(const id in d.told)CH[id]=d.told[id].map(([n,sec])=>({...d.pages[n],href:`${d.pages[n].href}#${sec}`})).sort((a,b)=>rank(a,id)-rank(b,id));
  document.documentElement.style.cssText+=LINES.map(l=>`--${l.k}:light-dark(${l.c[0]},${l.c[1]})`).join(';');
  $('lines').innerHTML=LINES.map(l=>`<button class="lb" style="--c:var(--${l.k})" data-id="${l.from[0]}" data-l="${l.k}" title="Show this line">${esc(l.n)}</button>`).join('');
 }
@@ -247,7 +278,7 @@ function layout(){
  cards();lines();groups();
 }
 function cardHtml(id,mini){
- const p=P[id],b=where(p.bp),dd=where(p.dp),ch=CH[id]?`<span class="ch">${CH[id][0].kind==='spotlight'?'Spotlight':'Story'}</span>`:'',ys=years(p);
+ const p=P[id],b=where(p.bp),dd=where(p.dp),ch=CH[id]?`<span class="ch">${CH[id][0].person===id?'Spotlight':'Story'}</span>`:'',ys=years(p);
  return `<div class="n">${esc(nm(id))}</div>${ys||ch?`<div class="y"><span>${esc(ys)}</span>${ch}</div>`:''}${!mini&&b?`<div class="p" title="${esc(p.bp)}"><b>Born</b>${esc(b)}</div>`:''}${!mini&&dd?`<div class="p" title="${esc(p.dp)}"><b>Died</b>${esc(dd)}</div>`:''}`;
 }
 function cards(){
@@ -320,7 +351,8 @@ function put(){
 }
 const toY=y=>{const h=room().H/2;return h+SY*(T.applyY(y)-h)},fromY=v=>{const h=room().H/2;return T.invertY(h+(v-h)/SY)};
 const zoomBy=f=>sel.transition().duration(300).call(zoom.scaleBy,f);
-function room(){const r=stage.getBoundingClientRect(),d=$('drawer'),phone=innerWidth<=760,open=!d.hidden;return {W:innerWidth-(open&&!phone?380:0),H:r.height-(phone&&open?d.getBoundingClientRect().height:0)}}
+const home=(on)=>on===undefined?document.body.classList.contains('home'):document.body.classList.toggle('home',on);
+function room(){const r=stage.getBoundingClientRect(),d=$('drawer'),phone=innerWidth<=760,open=!d.hidden&&!home();return {W:innerWidth-((open||home())&&!phone?380:0),H:r.height-(phone&&open?d.getBoundingClientRect().height:0)}}
 function goTo(b,{max=1,min=.02,dur=800,at}={}){
  const {W,H}=room(),m=Math.min(60,W*.06),k=Math.max(min,Math.min(max,(W-2*m)/(b.x1-b.x0),(H-2*m)/(b.y1-b.y0)));
  const cx=at&&(b.x1-b.x0)*k>W-2*m?at.x:(b.x0+b.x1)/2,cy=at&&(b.y1-b.y0)*k>H-2*m?at.y:(b.y0+b.y1)/2;
@@ -328,7 +360,10 @@ function goTo(b,{max=1,min=.02,dur=800,at}={}){
  if(!dur||matchMedia('(prefers-reduced-motion:reduce)').matches)sel.call(zoom.transform,t);else sel.transition().duration(dur).call(zoom.transform,t);
 }
 const around=ids=>{const n=ids.map(i=>L.nodes[i]).filter(Boolean);return {x0:Math.min(...n.map(X)),x1:Math.max(...n.map(m=>X(m)+m.w)),y0:Math.min(...n.map(Y)),y1:Math.max(...n.map(m=>Y(m)+(m.rows?46:ROW)))}};
-function showAll(dur=800){pinned=null;focus=null;$('drawer').hidden=true;lightFocus();goTo(box,{dur});if(location.hash)history.replaceState(null,'',location.pathname)}
+/* The address always says what is chosen, and each choice is a step that the browser's Back button undoes. */
+const here=()=>{try{return decodeURIComponent(location.hash.slice(1))}catch(e){return ''}};
+const say=h=>{if(here()!==h){history.pushState(null,'',h?'#'+encodeURIComponent(h).replace('%3D','='):location.pathname);shown=location.href}};
+function showAll({push=true,dur=800}={}){pinned=null;focus=null;home(true);$('drawer').hidden=true;lightFocus();goTo(box,{dur});if(push)say('')}
 // close family if it fits at a size you can read, otherwise the person and whoever is near
 function frame(id,dur){
  const me=L.nodes[id],at={x:me.x,y:Y(me)+60},q=parents(id),near=[id,q.h,q.w,...spouses(id),...siblings(id),...children(id)].filter(x=>x&&L.nodes[x]);
@@ -336,14 +371,14 @@ function frame(id,dur){
  goTo(b,{max:1,min:k,at,dur});
 }
 function setFocus(id,{open=true,push=true,dur=900}={}){
- if(!P[id]||!L)return;pinned=null;focus=id;trail=[...trail.filter(x=>x!==id),id].slice(-6);
- unfold(id);if(open)openDrawer(id);crumbs();lightFocus();frame(id,dur);if(push)history.replaceState(null,'','#'+id);
+ if(!P[id]||!L)return;home(false);pinned=null;focus=id;trail=[...trail.filter(x=>x!==id),id].slice(-6);
+ unfold(id);if(open)openDrawer(id);crumbs();lightFocus();frame(id,dur);if(push)say(id);
 }
-function showLine(id,k){pinned=k;focus=null;$('drawer').hidden=true;const ids=Object.keys(LINEOF).filter(x=>LINEOF[x]===k);ids.forEach(unfold);lightLine(k);goTo(around(ids),{max:.9});history.replaceState(null,'',location.pathname)}
+function showLine(k,{push=true,dur}={}){home(false);pinned=k;focus=null;$('drawer').hidden=true;const ids=Object.keys(LINEOF).filter(x=>LINEOF[x]===k);ids.forEach(unfold);lightLine(k);goTo(around(ids),{max:.9,dur});if(push)say('line='+k)}
 // everyone with one surname, from a link such as index.html#name=Ader
-function showName(n,dur){const ids=(SITE.surnames[n]||[]).filter(x=>P[x]);if(!ids.length)return false;focus=null;$('drawer').hidden=true;ids.forEach(unfold);pinned=new Set(ids);lightFocus();goTo(around(ids),{max:.9,dur});return true}
+function showName(n,dur){const ids=(SITE.surnames[n]||[]).filter(x=>P[x]);if(!ids.length)return false;home(false);focus=null;$('drawer').hidden=true;ids.forEach(unfold);pinned=new Set(ids);lightFocus();goTo(around(ids),{max:.9,dur});return true}
 function unfold(id){let n=0;while(!L.nodes[id]&&n++<20){const s=L.stubs.find(s=>s.ids.includes(id));if(!s)break;closed.delete(s.key);layout()}}
-function crumbs(){$('crumbs').innerHTML=trail.length?'<span class="lbl">Viewed</span>'+trail.map((id,i)=>`${i?'<span>›</span>':''}<button data-id="${id}" ${id===focus?'aria-current="true"':''}>${esc(nm(id))}</button>`).join(''):''}
+function crumbs(){$('crumbs').innerHTML=trail.length?'<span class="lbl">Recently viewed</span>'+trail.map((id,i)=>`${i?'<span>›</span>':''}<button data-id="${id}" ${id===focus?'aria-current="true"':''}>${esc(nm(id))}</button>`).join(''):''}
 // fold or open a branch, keeping the person it hangs from still on screen
 function toggle(key,at){const n=L.nodes[at],x=n.x,y=Y(n);closed.has(key)?closed.delete(key):closed.add(key);layout();const m=L.nodes[at];sel.call(zoom.transform,T.translate(x-m.x,y-Y(m)))}
 world.addEventListener('click',e=>{
@@ -401,6 +436,13 @@ const resolve=k=>{probe.style.color=`var(--${k})`;return getComputedStyle(probe)
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>mini());
 addEventListener('resize',()=>{if(L){put();names();mini()}});
 /* ---------- drawer ---------- */
+// the words on the button to a story: someone else's spotlight says whose it is
+function readAbout(c,id){
+ if(c.kind==='story')return `Read the story: ${c.title}`;
+ if(c.person===id)return `Read their story: ${c.title}`;
+ const k=kin(c.person,id)||(spouses(id).includes(c.person)?P[c.person].s==='F'?'wife':'husband':''),first=nm(c.person).split(' ')[0],own={M:'his',F:'her'}[P[id].s]||'their';
+ return `Read about ${k?own+' '+k+' ':''}${first}`;
+}
 function openDrawer(id){
  const p=P[id],d=$('drawer');
  const q=parents(id),fams=(p.f||[]).map(f=>F[f]).filter(Boolean);
@@ -408,10 +450,10 @@ function openDrawer(id){
  const sp=fams.map(f=>f.h===id?f.w:f.h).filter(Boolean),kids=fams.flatMap(f=>f.k);
  const chip=x=>`<button data-id="${x}">${esc(nm(x))}${years(P[x])?`<small>${esc(years(P[x]))}</small>`:''}</button>`;
  const grp=(t,a)=>a.length?`<h3>${t}</h3><div class="fam">${a.map(chip).join('')}</div>`:'';
- const facts=`<dl>${[['Born',[p.b,p.bp].filter(Boolean).join(', ')],['Died',[p.d,p.dp].filter(Boolean).join(', ')],['Married',fams.map(f=>f.m).filter(Boolean).join('; ')]].filter(r=>r[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')||'<dd style="grid-column:1/-1;color:var(--soft)">No dates recorded yet.</dd>'}</dl>`;
+ const facts=`<dl>${[['Born',[p.b,p.bp].filter(Boolean).join(', ')],['Died',[p.d,p.dp].filter(Boolean).join(', ')],['Married',fams.map(f=>f.m).filter(Boolean).join('; ')]].filter(r=>r[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')||`<dd style="grid-column:1/-1;color:var(--soft)">${p.l===2?'Dates are not shown.':`We don’t know ${{M:'his',F:'her'}[p.s]||'their'} dates.`}</dd>`}</dl>`;
  d.style.setProperty('--c',col(id));
- d.innerHTML=`<button class="x" aria-label="Close">×</button><h2>${esc(nm(id))}</h2><div class="rel">${esc(relation(id,id===focus?trail[trail.length-2]:focus))}</div>${facts}${CORR[id]?`<div class="note">${esc(CORR[id])}</div>`:''}${(CH[id]||[]).map(c=>`<a class="chap" href="${c.href}">Read their story: ${esc(c.title)} →</a>`).join('')}${grp('Parents',[q.h,q.w].filter(Boolean))}${grp(sp.length>1?'Spouses':'Spouse',sp)}${grp('Brothers and sisters',sib)}${grp('Children',kids)}`;
- d.hidden=false;
+ d.innerHTML=`<button class="x" aria-label="Close">×</button><h2>${esc(nm(id))}</h2>${ALSO[id]?`<div class="also">Also listed as ${esc(ALSO[id])}</div>`:''}<div class="rel">${esc(relation(id,id===focus?trail[trail.length-2]:focus))}</div>${facts}${CORR[id]?`<div class="note">${esc(CORR[id])}</div>`:''}${(CH[id]||[]).map(c=>`<a class="chap${c.kind==='spotlight'&&c.person!==id?' other':''}" href="${c.href}">${esc(readAbout(c,id))} →</a>`).join('')}${grp('Parents',[q.h,q.w].filter(Boolean))}${grp(sp.length>1?'Spouses':'Spouse',sp)}${grp('Brothers and sisters',sib)}${grp('Children',kids)}`;
+ d.hidden=false;d.scrollTop=0;document.body.style.setProperty('--dh',d.offsetHeight+'px');
 }
 $('drawer').addEventListener('click',e=>{
  if(e.target.closest('.x')){$('drawer').hidden=true;return}
@@ -421,18 +463,23 @@ $('drawer').addEventListener('click',e=>{
 /* ---------- controls ---------- */
 $('crumbs').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)setFocus(b.dataset.id)});
 $('zin').onclick=()=>zoomBy(1.5);$('zout').onclick=()=>zoomBy(1/1.5);$('zfit').onclick=()=>showAll();
-$('lines').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)showLine(b.dataset.id,b.dataset.l)});
+$('lines').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)showLine(b.dataset.l)});
 $('lines').addEventListener('mouseover',e=>{const b=e.target.closest('[data-l]');if(b)lightLine(b.dataset.l)});
 $('lines').addEventListener('mouseout',()=>lightFocus());
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('drawer').hidden=true});
 // search
 $('q').addEventListener('input',()=>{const t=$('q').value.trim().toLowerCase();const h=$('hits');if(t.length<2){h.style.display='none';return}
- const r=Object.entries(P).filter(([k,v])=>v.n.toLowerCase().includes(t)).slice(0,20),st=SITE.pages.filter(s=>(s.title+' '+s.about).toLowerCase().includes(t));
- h.innerHTML=r.length||st.length?st.map(s=>`<a href="${s.href}">${esc(s.title)}<small>${s.kind==='spotlight'?'Spotlight':'Story'} · ${esc(s.about)}</small></a>`).join('')+r.map(([k,v])=>`<button data-id="${k}">${esc(v.n)}<small>${esc([years(v),place(v)].filter(Boolean).join(' · '))}</small></button>`).join(''):'<div style="padding:10px;color:var(--soft)">No person or story by that name</div>';h.style.display='block'});
+ const r=Object.entries(P).filter(([k,v])=>`${v.n} | ${ALSO[k]||''}`.toLowerCase().includes(t)).slice(0,20),st=SITE.pages.filter(s=>(s.title+' '+s.about).toLowerCase().includes(t));
+ h.innerHTML=r.length||st.length?st.map(s=>`<a href="${s.href}">${esc(s.title)}<small>${s.kind==='spotlight'?'Spotlight':'Story'} · ${esc(s.about)}</small></a>`).join('')+r.map(([k,v])=>`<button data-id="${k}">${esc(v.n)}<small>${esc([ALSO[k]&&`also ${ALSO[k]}`,years(v),place(v)].filter(Boolean).join(' · '))}</small></button>`).join(''):'<div style="padding:10px;color:var(--soft)">No person or story by that name</div>';h.style.display='block'});
 $('hits').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;$('hits').style.display='none';$('q').value='';const id=b.dataset.id;setFocus(id)});
-const nameIn=h=>h.startsWith('name=')?decodeURIComponent(h.slice(5)):'';
-addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(P[id]&&id!==focus)setFocus(id,{push:false});else if(nameIn(id))showName(nameIn(id))});
-Promise.all(['people.json','site.json'].map(f=>fetch(f).then(r=>r.json()))).then(([d,site])=>{P=d.p;F=d.f;setUp(site);tagLines();layout();const h=location.hash.slice(1);showAll(0);if(P[h])setFocus(h,{push:false,dur:0});else if(nameIn(h)&&showName(nameIn(h),0))history.replaceState(null,'','#'+h)});
+// show what the address asks for: a person, a surname, a family line, or everyone
+function follow(dur){
+ const h=here(),[k,v]=h.split('='),o={push:false,dur};
+ if(P[h])setFocus(h,o);else if(k==='name'&&showName(v,dur));else if(k==='line'&&LINES.some(l=>l.k===v))showLine(v,o);else showAll(o);
+}
+let shown='';const moved=()=>{if(L&&location.href!==shown){shown=location.href;follow()}};
+addEventListener('popstate',moved);addEventListener('hashchange',moved);
+Promise.all(['people.json','site.json'].map(f=>fetch(f).then(r=>r.json()))).then(([d,site])=>{P=d.p;F=d.f;setUp(site);tagLines();layout();shown=location.href;showAll({push:false,dur:0});if(here())follow(0)});
 }
 </script>
 </body>

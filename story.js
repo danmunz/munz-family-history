@@ -24,6 +24,7 @@ function themeMap(){
  if(!ready&&!map?.isStyleLoaded?.())return;
  const set=(id,p,v)=>{try{map.setPaintProperty(id,p,v)}catch(e){}};
  map.getStyle().layers.forEach(l=>{const id=l.id;
+  if(/shield/.test(id)){map.setLayoutProperty(id,'visibility','none');return}       // road numbers mean nothing here, and their signs come out as empty boxes
   if(l.type==='background')set(id,'background-color',B.land);
   else if(l.type==='fill'){if(/water|ocean|sea|lake/.test(id))set(id,'fill-color',B.sea);else if(/building/.test(id))set(id,'fill-color',B.building);else set(id,'fill-color',B.green)}
   else if(l.type==='line'){if(/water|river/.test(id))set(id,'line-color',B.sea);else if(/boundary|admin/.test(id))set(id,'line-color',B.border);else set(id,'line-color',B.road)}
@@ -110,10 +111,14 @@ function layoutPins(fresh){
 function go(key,jump){
  const st=STEPS[key];if(!st)return;want=key;setCap(key);document.querySelectorAll('.pl.on').forEach(x=>x.classList.remove('on'));
  if(!ready)return;
+ if(map.getCanvas().clientHeight!==map.getContainer().clientHeight)map.resize();      // a longer title leaves the map less room
  const w=map.getContainer().clientWidth,pad=Math.min(70,w*.08);
  let cam;
  if(st.routes){cam=map.cameraForBounds(bounds(st.routes),{padding:pad});cam.zoom=Math.min(cam.zoom,5)}
  else cam={center:PL[st.place].slice(0,2),zoom:PL[st.place][4]-(w<500?0.6:0)};
+ // several pins on one map: centered on all of them, and further out if they and their labels would not fit
+ if(st.pins?.length>1&&!st.routes){const b=new maplibregl.LngLatBounds();st.pins.forEach(k=>b.extend(PL[k].slice(0,2)));
+  const fit=map.cameraForBounds(b,{padding:{top:38,bottom:38,left:60,right:60}});if(fit)cam={center:fit.center,zoom:Math.min(fit.zoom,cam.zoom)}}
  if(jump||calm())map.jumpTo({...cam,bearing:0,pitch:0});
  else map.flyTo({...cam,bearing:0,pitch:0,speed:0.9,curve:1.5,maxDuration:5000,essential:true});
  ROUTES.forEach((r,i)=>map.setPaintProperty('r-'+r.id,'line-opacity',(st.routes||[]).includes(r.id)?1:i<=st.upto?0.3:0));
@@ -162,7 +167,7 @@ document.querySelectorAll('.pl[data-pl]').forEach(el=>lio.observe(el));
 document.addEventListener('click',e=>{const b=e.target.closest('button.next[data-go]');if(!b)return;
  const sec=document.getElementById(b.dataset.go),h=sec.querySelector('[data-stop]');
  hold(h,1400);go(b.dataset.stopGo);
- const mc=document.querySelector('.mapcol'),top=innerWidth<=900&&mc?mc.getBoundingClientRect().bottom:56;
+ const mc=document.querySelector('.mapcol'),top=innerWidth<=900&&mc?parseFloat(getComputedStyle(mc).top)+mc.offsetHeight:56;       // where the map will end once it has stuck to the top
  const y=h.getBoundingClientRect().top+scrollY-top-(innerHeight-top)*.12-(sec.querySelector('.when')?.offsetHeight||0);
  scrollTo({top:y,behavior:calm()?'auto':'smooth'});
  h.setAttribute('tabindex','-1');setTimeout(()=>h.focus({preventScroll:true}),900);
@@ -195,6 +200,7 @@ function famLines(){const ft=document.querySelector('.ft');if(!ft)return;ft.quer
   const x=(q?q.left+q.width/2:r.left+r.width/2)-o.left,y=(q?q.top:r.bottom)-o.top,xs=kids.map(k=>{const c=own(k);return [c.left+c.width/2-o.left,c.top-o.top]}),bar=Math.min(...xs.map(c=>c[1]))-15;
   d+=`M${x} ${y}V${bar}`+xs.map(c=>`M${x} ${bar}H${c[0]}V${c[1]}`).join('')});
  ft.insertAdjacentHTML('beforeend',`<svg class="ftl" aria-hidden="true"><path d="${d}"/></svg>`)}
+{const b=document.querySelector('.who-in');b.onclick=()=>b.setAttribute('aria-expanded',b.parentNode.classList.toggle('open'))}
 famLines();addEventListener('resize',famLines);document.fonts?.ready.then(famLines);
 /* Which step the text is at: the last [data-stop] above the reading line. After a jump to a heading
  (a link into the page, or a Next button) that heading's step holds until the reader scrolls on. */
@@ -205,7 +211,8 @@ function settle(h=held){if(h&&h.y===null)h.y=h.el.getBoundingClientRect().top}
 function sync(){
  if(held){if(held.y===null||Math.abs(held.el.getBoundingClientRect().top-held.y)<60)return;held=null}
  const mc=document.querySelector('.mapcol'),top=innerWidth<=900&&mc?Math.max(0,mc.getBoundingClientRect().bottom):0,line=top+(innerHeight-top)/2;
- const el=stops.filter(x=>x.getBoundingClientRect().top<=line).pop()||stops[0];
+ // the first section waits until its heading is near the top, so the map of the whole journey is seen first
+ const el=stops.filter((x,i)=>x.getBoundingClientRect().top<=(i===1?top+(innerHeight-top)*.25:line)).pop()||stops[0];
  if(el&&el.dataset.stop!==at){at=el.dataset.stop;if(at!==want)go(at)}
 }
 function fromHash(){
@@ -221,7 +228,7 @@ addEventListener('resize',sync);addEventListener('hashchange',()=>{fromHash()});
 if(!fromHash())sync();
 
 /* ---------- the page's own bar: which section you are in ---------- */
-{const bar=document.querySelector('.secs'),btn=bar.querySelector('button'),links=[...bar.querySelectorAll('a')],parts=links.map(a=>$(a.hash.slice(1)));
+{const bar=document.querySelector('.secs'),btn=bar.querySelector('button'),links=[...bar.querySelectorAll('ol a')],parts=links.map(a=>$(a.hash.slice(1)));
  const open=o=>{bar.classList.toggle('open',o);btn.setAttribute('aria-expanded',o)};
  btn.onclick=()=>open(!bar.classList.contains('open'));bar.addEventListener('click',e=>{if(e.target.closest('a'))open(false)});
  document.addEventListener('click',e=>{if(!bar.contains(e.target))open(false)});
@@ -229,7 +236,7 @@ if(!fromHash())sync();
  let now=-2;
  const where=()=>{const mc=innerWidth<=900?Math.max(0,document.querySelector(".mapcol").getBoundingClientRect().bottom):0,n=parts.findLastIndex(p=>p.getBoundingClientRect().top<=mc+(innerHeight-mc)*.5);if(n===now)return;now=n;
   links.forEach((a,i)=>i===n?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
-  btn.querySelector('b').textContent=n<0?'':links[n].textContent;
+  btn.querySelector('b').textContent=n<0?'Sections':links[n].textContent;
   const ol=bar.querySelector('ol'),a=links[Math.max(n,0)];if(ol.scrollWidth>ol.clientWidth)ol.scrollTo({left:a.offsetLeft-ol.clientWidth/2+a.offsetWidth/2})};
  let t=0;addEventListener('scroll',()=>{if(!t)t=requestAnimationFrame(()=>{t=0;where()})},{passive:true});addEventListener('resize',where);where()}
 /* "How this works" used to be at the end of a story: old links to it still work */
