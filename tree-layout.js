@@ -64,10 +64,12 @@
   const same=Object.keys(row.lo).some(q=>q in core.lo);
   if(!same){shift(row,mid-c);join(core,row)}else place(core,row,side,mid-c);
  }
+ // the parents of each husband or wife that marriages() placed. Without this they would be drawn apart, in the wrong generation
+ const inlaws=(core,sp,g)=>sp.forEach(([s,b,side])=>attach(core,[{p:s,n:b.at,side,o:origins(s,g,side)}]));
  // p reached from the parents above
  function down(p,g,dir){
   const core=person(p,g),sp=marriages(core,p,g,dir);
-  sp.forEach(([s,b,side])=>attach(core,[{p:s,n:b.at,side,o:origins(s,g,side)}]));
+  inlaws(core,sp,g);
   return core;
  }
  // the parents of p, with everything reached through them, and p's brothers and sisters
@@ -81,9 +83,9 @@
   const mini=near.filter(lone),stacked=mini.length>1;
   const sb=[...(stacked?[[stackOf(mini,g),0]]:[]),...near.filter(k=>!stacked||!lone(k)).map(k=>[down(k,g,side),0]),...far.map(k=>[down(k,g,side),1])];
   if(h&&w){const a=person(h,g+1),b=person(w,g+1);q=a;place(q,b,1);mid=b.at.x-b.at.w/2-gap/2;
-   const nh=a.at,nw=b.at;marriages(Object.assign(q,{at:nh}),h,g+1,-1);marriages(Object.assign(q,{at:nw}),w,g+1,1);
-   attach(q,[{p:h,n:nh,side:-1,o:origins(h,g+1,-1)},{p:w,n:nw,side:1,o:origins(w,g+1,1)}]);
-  }else if(h||w){const o=h||w;q=person(o,g+1);const n=q.at;marriages(q,o,g+1,side);attach(q,[{p:o,n,side,o:origins(o,g+1,side)}])}
+   const nh=a.at,nw=b.at,sp=[...marriages(Object.assign(q,{at:nh}),h,g+1,-1),...marriages(Object.assign(q,{at:nw}),w,g+1,1)];
+   attach(q,[{p:h,n:nh,side:-1,o:origins(h,g+1,-1)},{p:w,n:nw,side:1,o:origins(w,g+1,1)}]);inlaws(q,sp,g+1);
+  }else if(h||w){const o=h||w;q=person(o,g+1);const n=q.at,sp=marriages(q,o,g+1,side);attach(q,[{p:o,n,side,o:origins(o,g+1,side)}]);inlaws(q,sp,g+1)}
   const c0=q&&q.at.x;return {q,mid,sibs:sb,midOf:()=>q.at.x-c0+mid};
  }
  function attach(core,list){
