@@ -7,25 +7,26 @@
 <meta name="description" content="How the site is made, what the source labels mean, how privacy works, and how to share a memory.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Barlow:wght@400;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="story.css">
 </head>
 <body>
-<nav class="site" aria-label="Site"><a class="name" href="index.html">The Munz family</a><a href="index.html">Family tree</a><button type="button" popovertarget="menu"><span>Stories</span><i aria-hidden="true">▾</i></button><a href="how.html" aria-current="page">How this works</a></nav>
+<nav class="site" aria-label="Site"><a class="name" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 38V17a8 8 0 0 1 8-8" stroke="#b5281b"/><path d="M12 38V22a5 5 0 0 1 5-5" stroke="#1f6340"/><path d="M28 38V22a5 5 0 0 0-5-5" stroke="#1f54a0"/><path d="M35 38V17a8 8 0 0 0-8-8" stroke="#d88f0c"/></svg><span>The Munz family</span></a><a href="index.html">Tree</a><button type="button" popovertarget="menu"><span>Stories</span><i aria-hidden="true">▾</i></button><a href="how.html" aria-current="page">How this works</a></nav>
 <div id="menu" popover aria-label="Stories and families" onbeforetoggle="this.style.setProperty('--top',Math.max(0,this.previousElementSibling.getBoundingClientRect().bottom)+'px')" onclick="if(event.target.closest('a'))this.hidePopover()">
  <button type="button" class="x" popovertarget="menu" popovertargetaction="hide" aria-label="Close">×</button>
  <div class="ms">
   <p class="mh"><a href="stories.html">Family stories</a></p>
   <ul class="dirs">
-  <li class="dir" style="--c:light-dark(#c0532a,#ef8a63)"><img src="img/isidor-card.jpg" width="754" height="454" alt="Green identification card with a photograph of a young man with dark wavy hair in a jacket and tie, signed Isidor Münz" style="object-position:88% 50%" loading="lazy"><div>
+  <li class="dir" style="--fam:#b5281b;--on:#fff"><img src="img/isidor-card.jpg" width="754" height="454" alt="Green identification card with a photograph of a young man with dark wavy hair in a jacket and tie, signed Isidor Münz" style="object-position:88% 50%" loading="lazy"><div>
    <p class="t"><a href="munz.html">Munz</a></p>
    <p class="r">Niebylec to New York via Cologne, <span>1877–1977</span></p>
    <p class="sum">Three of a tailor’s children left a small town in Galicia and raised their families in Cologne. In 1937 some of the family left for New York. Most of those who stayed were murdered.</p>
   </div>
   <div class="spots"><p class="h">Spotlight in this story</p><ul><li><a href="isidor.html"><img src="img/isidor-race-finish.jpg" width="664" height="432" alt="A runner in a pale shirt with a dark chest band and a round badge breaks the tape, ahead of three others, with officials beside the track" style="object-position:42% 50%" loading="lazy"><span><b>Isidor, sprinter and soldier</b><small>A Jewish champion runner in Germany, then a US Army sergeant.</small></span></a></li></ul></div>
+  <div class="spots"><p class="h">In 3D</p><ul><li><a href="cologne-3d.html"><img src="img/cologne-3d.jpg" width="1600" height="800" alt="A 3D model of the streets in Cologne where the three families lived" loading="lazy"><span><b>Walk the streets where they lived</b><small>Cologne, 1921–1939</small></span></a></li></ul></div>
   <div class="secs-in"><p class="h">Sections</p><ul class="secl"><li><a href="munz.html#s-niebylec">Eli Munz's children in Niebylec<small>1877–1914</small></a></li><li><a href="munz.html#s-cologne">Tobias, Rose and Adolf move to Cologne<small>1914–1927</small></a></li><li><a href="munz.html#s-tailors">Three tailors in Cologne<small>1925–1938</small></a></li><li><a href="munz.html#s-leaving">Rose's family and Isidor leave for New York<small>1937–1939</small></a></li><li><a href="munz.html#s-gone">What happened to Tobias and Sluwe<small>1938–1945</small></a></li><li><a href="munz.html#s-france">Adolf, Dora, Edith and Harry in France<small>1940–1943</small></a></li><li><a href="munz.html#s-newyork">The cousins in New York<small>1942–1977</small></a></li></ul></div></li>
-  <li class="dir" style="--c:light-dark(#a87412,#eaa95e)"><img src="img/scythia-liverpool.jpg" width="1280" height="806" alt="The Cunard liner Scythia on the water off Liverpool" loading="lazy"><div>
+  <li class="dir" style="--fam:#d88f0c;--on:var(--ink);--extfam:var(--exticon-ink)"><img src="img/scythia-liverpool.jpg" width="1280" height="806" alt="The Cunard liner Scythia on the water off Liverpool" loading="lazy"><div>
    <p class="t"><a href="plonchak.html">Plonchak</a></p>
    <p class="r">Różan to New York via Omsk and Minsk, <span>1907–1928</span></p>
    <p class="sum">Mendel Plonchak left Różan for New York in 1907. His son Harry was in Omsk, in Siberia, by 1918, and reached New York with his wife and four children in 1928.</p>
@@ -35,8 +36,8 @@
  </div>
   <div class="mr">
   <p class="mh">Other families</p>
-  <p>No stories about them yet. Each name opens that line on the tree.</p>
-  <ul class="chips"><li><a style="--c:light-dark(#2a8466,#6cc7a8)" class="b" href="index.html#I242142772219">Wilder / Lebert</a></li><li><a style="--c:light-dark(#3a6db3,#93b8ee)" class="b" href="index.html#I34175978780">Kirschner / Prince</a></li></ul>
+  <p>No stories about them yet. Each name lights up that family on the tree.</p>
+  <ul class="chips"><li><a style="--fam:#1f6340;--on:#fff" class="b" href="index.html#line=wilder">Wilder</a></li><li><a style="--fam:#1f54a0;--on:#fff" class="b" href="index.html#line=kirschner">Kirschner</a></li><li><a style="--fam:#7b3a75;--on:#fff" class="b" href="index.html#line=ross">Ross</a></li><li><a style="--fam:#1b9491;--on:var(--ink);--extfam:var(--exticon-ink)" class="b" href="index.html#line=sandell">Sandell</a></li><li><a style="--fam:#e88a96;--on:var(--ink);--extfam:var(--exticon-ink)" class="b" href="index.html#line=cohen">Cohen</a></li><li><a style="--fam:#4f3320;--on:#fff" class="b" href="index.html#line=benesch">Benesch</a></li></ul>
   <p class="mh">Family names</p>
   <p>Pick a name to light up everyone who has it on the tree.</p>
   <ul class="chips"><li><a href="index.html#name=Adams">Adams</a></li><li><a href="index.html#name=Benesch">Benesch</a></li><li><a href="index.html#name=Brown">Brown</a></li><li><a href="index.html#name=Chait">Chait</a></li><li><a href="index.html#name=Corn">Corn</a></li><li><a href="index.html#name=Golomb">Golomb</a></li><li><a href="index.html#name=Kirschner">Kirschner</a></li><li><a href="index.html#name=Mendelsohn">Mendelsohn</a></li><li><a href="index.html#name=Munz">Munz</a></li><li><a href="index.html#name=Orgel">Orgel</a></li><li><a href="index.html#name=Plonchak">Plonchak</a></li><li><a href="index.html#name=Ross">Ross</a></li><li><a href="index.html#name=Sandell">Sandell</a></li><li><a href="index.html#name=Wilder">Wilder</a></li></ul>
@@ -59,7 +60,7 @@
 </div>
 
 <div class="band line" id="labels">
- <div class="wrap"><div class="read">
+ <div class="wrap"><div class="sheet">
   <h2>Source labels</h2>
   <p>A small label after a sentence says how well it is supported. Tap one to see where the fact comes from.</p>
   <div class="ui keybox"><dl class="keyl"><div><dt><span class="tag t-rec">Record</span></dt><dd>read on the original</dd></div><div><dt><span class="tag t-idx">Index</span></dt><dd>from a typed list of records, not the record itself</dd></div><div><dt><span class="tag t-prob">Likely</span></dt><dd>well supported, but not proven</dd></div><div><dt><span class="tag t-mem">Remembered</span></dt><dd>told by a relative who was there or knew them</dd></div><div><dt><span class="tag t-lore">Lore</span></dt><dd>passed down, with no known witness</dd></div><div><dt><span class="tag t-pos">Possible</span></dt><dd>fits, but the evidence is thin</dd></div><div><dt><span class="tag t-gss">Guess</span></dt><dd>a reasoned inference</dd></div><div><dt><span class="tag t-ctx">History</span></dt><dd>what was happening around them</dd></div></dl></div>
@@ -68,7 +69,7 @@
 </div>
 
 <div class="band line" id="memories">
- <div class="wrap"><div class="read">
+ <div class="wrap"><div class="sheet">
   <h2>Share a memory</h2>
   <p>Stories, photos, names and corrections are all welcome, even small ones. There are two ways to send them:</p>
   <ul>

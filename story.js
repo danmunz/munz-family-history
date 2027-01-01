@@ -12,28 +12,8 @@ const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PL=D.places;                                  // key: [longitude, latitude, label, what it was to the family, zoom]
 const ROUTES=D.routes,RI=Object.fromEntries(ROUTES.map((r,i)=>[r.id,i]));
 const STEPS=Object.fromEntries(D.stops.map(s=>[s.id,s])),ORDER=D.stops.map(s=>s.id);
-/* colors for each mode: route lines, by the name a story gives them, and the basemap */
-const DARK=matchMedia('(prefers-color-scheme: dark)');
-const RC={light:{slate:'#5b7083',rust:'#c0532a',blue:'#1d6a86',gold:'#b8862b',green:'#2a8466',plum:'#8a3d8f'},dark:{slate:'#a3b3c2',rust:'#e98a62',blue:'#86c0dc',gold:'#eaa95e',green:'#6cc7a8',plum:'#e3b0e6'}};
-const BASE={light:{land:'#fbfaf6',green:'#eef2ea',sea:'#cfe1e9',border:'#8d9ea9',road:'#e4e1da',building:'#ebe8e1',label:'#41525f',halo:'#fbfaf6'},
-            dark:{land:'#33444f',green:'#33464f',sea:'#1a2630',border:'#7a8b98',road:'#41545f',building:'#3b4c58',label:'#d8d0c2',halo:'#1f2b35'}};
-const mode=()=>DARK.matches?'dark':'light';
-ROUTES.forEach(r=>r.c=RC[mode()][r.color]);
-function themeMap(){
- const m=mode(),B=BASE[m];ROUTES.forEach(r=>r.c=RC[m][r.color]);
- if(!ready&&!map?.isStyleLoaded?.())return;
- const set=(id,p,v)=>{try{map.setPaintProperty(id,p,v)}catch(e){}};
- map.getStyle().layers.forEach(l=>{const id=l.id;
-  if(/shield/.test(id)){map.setLayoutProperty(id,'visibility','none');return}       // road numbers mean nothing here, and their signs come out as empty boxes
-  if(l.type==='background')set(id,'background-color',B.land);
-  else if(l.type==='fill'){if(/water|ocean|sea|lake/.test(id))set(id,'fill-color',B.sea);else if(/building/.test(id))set(id,'fill-color',B.building);else set(id,'fill-color',B.green)}
-  else if(l.type==='line'){if(/water|river/.test(id))set(id,'line-color',B.sea);else if(/boundary|admin/.test(id))set(id,'line-color',B.border);else set(id,'line-color',B.road)}
-  else if(l.type==='symbol'&&l.layout&&l.layout['text-field']){set(id,'text-color',B.label);set(id,'text-halo-color',B.halo)}
-  else if(l.type==='fill-extrusion')set(id,'fill-extrusion-color',B.building);
- });
- ROUTES.forEach(r=>set('r-'+r.id,'line-color',r.c));
-}
-DARK.addEventListener('change',()=>{themeMap();if(ready)setCap(want)});
+/* routes and pins take the family's color. The map's own drawing is in atlas.js */
+const FAM=getComputedStyle(document.body).getPropertyValue('--fam').trim();
 const arc=(a,b)=>{const f=d3.geoInterpolate(a,b),n=64;return d3.range(n+1).map(i=>f(i/n))};
 const routeCoords=r=>r.stops.slice(1).flatMap((k,i)=>arc(PL[r.stops[i]].slice(0,2),PL[k].slice(0,2)).slice(i?1:0));
 let map=null,markers=[],ready=false,want=ORDER[0];
@@ -43,7 +23,7 @@ function title(kick,head,extra=''){
 }
 function legend(st){
  $('mleg').innerHTML=ROUTES.map((r,i)=>{const on=(st.routes||[]).includes(r.id),past=!on&&i<=st.upto;
-  return `<span class="${r.dashed?'d ':''}${on?'on':past?'past':'later'}" style="--c:${r.c}">${r.label}</span>`}).join('');
+  return `<span class="${r.dashed?'d ':''}${on?'on':past?'past':'later'}">${r.label}</span>`}).join('');
 }
 function setCap(key){
  const st=STEPS[key],n=ORDER.indexOf(key)+1,m=st.title.match(/^([^:]{2,30}): (.*)$/);
@@ -126,19 +106,20 @@ function go(key,jump){
 }
 setCap(want);
 try{
- map=new maplibregl.Map({container:'smap',style:'https://tiles.openfreemap.org/styles/positron',attributionControl:{compact:true},center:[20,50],zoom:2,cooperativeGestures:true,dragRotate:false,pitchWithRotate:false});
+ map=new maplibregl.Map({container:'smap',style:ATLAS,attributionControl:{compact:true},center:[20,50],zoom:2,cooperativeGestures:true,dragRotate:false,pitchWithRotate:false});
  map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
  // the credits start folded behind the "i" button. MapLibre opens them once, when they arrive
  {const box=$('smap'),fold=()=>{const c=box.querySelector('.maplibregl-compact-show');if(c){c.classList.remove('maplibregl-compact-show');c.removeAttribute('open');seen.disconnect()}},seen=new MutationObserver(fold);seen.observe(box,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});fold()}
- map.on('load',()=>{
-  map.getStyle().layers.forEach(l=>{if(l.type==='symbol'&&l.layout&&l.layout['text-field'])map.setLayoutProperty(l.id,'text-field',['coalesce',['get','name:en'],['get','name_en'],['get','name:latin'],['get','name']])});
+ // the pins and routes don't wait for the background, which can be slow
+ map.once('style.load',()=>{
+  atlasDot(map);
   map.addSource('routes',{type:'geojson',data:{type:'FeatureCollection',features:ROUTES.map(r=>({type:'Feature',properties:{id:r.id},geometry:{type:'LineString',coordinates:routeCoords(r)}}))}});
   // routes go under the basemap's labels, so a line never runs through a name
   const ls=map.getStyle().layers,under=ls[ls.findLastIndex(l=>l.type!=='symbol')+1]?.id;
-  ROUTES.forEach(r=>map.addLayer({id:'r-'+r.id,type:'line',source:'routes',filter:['==',['get','id'],r.id],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':r.c,'line-width':r.wide?4.5:3,'line-opacity':0,'line-opacity-transition':{duration:700},...(r.dashed?{'line-dasharray':[2,1.6]}:{})}},under));
+  ROUTES.forEach(r=>map.addLayer({id:'r-'+r.id,type:'line',source:'routes',filter:['==',['get','id'],r.id],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':FAM,'line-width':r.wide?5:4,'line-opacity':0,'line-opacity-transition':{duration:700},...(r.dashed?{'line-dasharray':[2,1.6]}:{})}},under));
   map.addSource('pin-boxes',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
   map.addLayer({id:'pin-boxes',type:'symbol',source:'pin-boxes',layout:{'icon-image':['get','img'],'icon-offset':['get','off'],'icon-allow-overlap':true,'icon-padding':4}});
-  ready=true;themeMap();
+  ready=true;
   map.on('move',()=>layoutPins());map.on('moveend',()=>layoutPins(true));map.on('resize',()=>layoutPins(true));
   document.fonts?.ready.then(()=>layoutPins(true));
   // the map title can take one line or two, which changes the map's height: keep the drawing the same size as its box
@@ -160,9 +141,6 @@ function showPlace(k,el){
 document.querySelectorAll('.pl[data-pl]').forEach(el=>{el.tabIndex=0;el.setAttribute('role','button');el.title='Show on the map'});
 document.addEventListener('click',e=>{const p=e.target.closest('.pl[data-pl]');if(p){e.preventDefault();showPlace(p.dataset.pl,p)}});
 document.addEventListener('keydown',e=>{const p=e.target.closest&&e.target.closest('.pl[data-pl]');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showPlace(p.dataset.pl,p)}});
-// highlight sweep as each place scrolls into view
-const lio=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('lit');lio.unobserve(x.target)}}),{rootMargin:'0px 0px -25% 0px'});
-document.querySelectorAll('.pl[data-pl]').forEach(el=>lio.observe(el));
 /* Next buttons: move the map, then bring the next section's heading to the middle of the screen */
 document.addEventListener('click',e=>{const b=e.target.closest('button.next[data-go]');if(!b)return;
  const sec=document.getElementById(b.dataset.go),h=sec.querySelector('[data-stop]');
@@ -219,6 +197,7 @@ function famLines(){const ft=document.querySelector('.ft');if(!ft)return;ft.quer
   const x=(q?q.left+q.width/2:r.left+r.width/2)-o.left,y=(q?q.top:r.bottom)-o.top,xs=kids.map(k=>{const c=own(k);return [c.left+c.width/2-o.left,c.top-o.top]}),bar=Math.min(...xs.map(c=>c[1]))-15;
   d+=`M${x} ${y}V${bar}`+xs.map(c=>`M${x} ${bar}H${c[0]}V${c[1]}`).join('')});
  ft.insertAdjacentHTML('beforeend',`<svg class="ftl" aria-hidden="true"><path d="${d}"/></svg>`)}
+if(innerWidth<=700)document.querySelector('.things details')?.removeAttribute('open');
 {const b=document.querySelector('.who-in');b.onclick=()=>b.setAttribute('aria-expanded',b.parentNode.classList.toggle('open'))}
 famLines();addEventListener('resize',famLines);document.fonts?.ready.then(famLines);
 /* Which step the text is at: the last [data-stop] above the reading line. After a jump to a heading

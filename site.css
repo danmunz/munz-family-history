@@ -1,67 +1,70 @@
-/* Shared by every page: colors, type and the site bar. DESIGN.md section 1 is the rule.
-   Harbour in light mode, Evening in dark mode, following the reader's device. */
-:root{color-scheme:light dark;
- --bg:light-dark(#f6f8f8,#1f2b35);--panel:light-dark(#e7eef0,#293844);--ink:light-dark(#1a2631,#f3ede2);--soft:light-dark(#52616d,#bdb5a7);
- --rule:light-dark(#d3dde2,#3a4a57);--accent:light-dark(#1d6a86,#eaa95e);--deep:light-dark(#1a2631,#18232c);--nav-ink:#f3f1ec;
- --hero-bg:light-dark(#dfeaee,#263540);--hero-soft:light-dark(#41525f,#d2cabc);
- --hl:light-dark(#f2c14e8c,#eaa95e66);--pin:light-dark(#d0632b,#e07b4f);--sea:light-dark(#cfe1e9,#1a2630);
- /* source labels */
- --rec:light-dark(#1f6f4a,#8fd4ae);--idx:light-dark(#1d5fa8,#9cc0f2);--prob:light-dark(#8a5a00,#f0c97a);--mem:light-dark(#0f6b6b,#7fd3d0);
- --lore:light-dark(#8a4b2a,#e8b08c);--pos:light-dark(#6a5a1e,#d9cc8a);--gss:light-dark(#8a3d8f,#e3b0e6);
- /* Wikipedia's external-link icon (Vector skin) in the accent color */
- --exticon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='%231d6a86' d='M6 1h5v5L8.86 3.85 4.7 8 4 7.3l4.15-4.16zM2 3h2v1H2v6h6V8h1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1'/%3E%3C/svg%3E")}
-@media(prefers-color-scheme:dark){:root{--exticon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='%23eaa95e' d='M6 1h5v5L8.86 3.85 4.7 8 4 7.3l4.15-4.16zM2 3h2v1H2v6h6V8h1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1'/%3E%3C/svg%3E")}}
+/* Shared by every page: colors, type, layers and the site bar. DESIGN.md section 1 is the rule.
+   Color means family, and nothing else. Buttons, links and labels are black and white. There is no dark mode. */
+:root{color-scheme:light;
+ --ink:#17191b;--soft:#474a4a;--table:#b5d5e7;--tray:#dcebf3;--card:#a3cbe3;--sheet:#fff;--rule:#c3ced4;
+ --head:"Barlow Condensed","Arial Narrow",sans-serif;--ui:Barlow,"Helvetica Neue",Arial,sans-serif;--read:Newsreader,Georgia,serif;
+ /* a page about one family sets these three. --on is the color of words on the family's color. Without a family they are ink */
+ --fam:var(--ink);--on:#fff;--edge:color-mix(in srgb,var(--fam) 68%,#000);--extfam:var(--exticon-white);
+ /* paper grain, and the three heights that things lie at */
+ --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.1 .72'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E");
+ --lift1:0 1px 1px #10283530,0 3px 7px #10283526;--lift2:0 1px 1px #10283538,0 5px 9px #10283526,0 16px 32px #10283530;--lift3:0 1px 2px #0005,0 9px 15px #0003,0 26px 46px #00000052;
+ /* Wikipedia's external-link icon (Vector skin) in ink. On a family's color it takes the color of the words (--extfam) */
+ --exticon:var(--exticon-ink);--exticon-ink:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='%2317191b' d='M6 1h5v5L8.86 3.85 4.7 8 4 7.3l4.15-4.16zM2 3h2v1H2v6h6V8h1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1'/%3E%3C/svg%3E");
+ --exticon-white:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='%23fff' d='M6 1h5v5L8.86 3.85 4.7 8 4 7.3l4.15-4.16zM2 3h2v1H2v6h6V8h1v2a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0}
-a{color:inherit}
+[hidden]{display:none!important}
+a{color:inherit;text-underline-offset:4px}
 a[target=_blank]:not(:has(img)){background:var(--exticon) no-repeat right center/.72em;padding-right:.86em}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* the site bar: the same on every page, and it never grows */
-.site{background:var(--deep);color:var(--nav-ink);display:flex;gap:2px 18px;align-items:center;padding:6px max(3vw,16px);font:15.5px/1.3 "Instrument Sans",system-ui,sans-serif;white-space:nowrap;overflow-x:auto;border-bottom:1px solid var(--rule);flex:none}
-.site a,.site button{flex:none;display:flex;align-items:center;min-height:40px;text-decoration:none;opacity:.82;border-block:2px solid transparent}
-.site button{border-inline:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer}.site button i{display:inline-block;font-style:normal;font-size:.85em;margin-left:.3em;transition:rotate .2s}.site:has(+#menu:popover-open) button i{rotate:180deg}
-.site a:hover,.site a:focus-visible,.site button:hover span,.site button:focus-visible span{opacity:1;text-decoration:underline;text-underline-offset:4px;outline:none}
-.site [aria-current]{opacity:1;border-bottom-color:light-dark(#7cc3dc,#eaa95e)}
-.site .name{font:600 20px "Newsreader",Georgia,serif;opacity:1;margin-right:10px}
-@media(max-width:480px){.site{padding-inline:12px;gap:2px 10px;font-size:13px}.site .name{font-size:16px;margin-right:0}}
-@media(max-width:375px){.site{padding-inline:10px;gap:2px 8px;font-size:12px}.site .name{font-size:15px}}
+.site{position:relative;z-index:20;background:#fff;color:var(--ink);display:flex;gap:2px 8px;align-items:center;padding:0 max(2vw,14px);font:600 17px/1.3 var(--ui);white-space:nowrap;overflow-x:auto;flex:none;box-shadow:0 2px 9px #10283540}
+.site a,.site button{flex:none;display:flex;align-items:center;min-height:60px;padding:0 13px;text-decoration:none;border-block:4px solid transparent}
+.site button{border-inline:0;background:none;color:inherit;font:inherit;cursor:pointer}.site button i{display:inline-block;font-style:normal;font-size:.85em;margin-left:.3em;transition:rotate .2s}.site:has(+#menu:popover-open) button i{rotate:180deg}
+.site a:hover,.site button:hover span{text-decoration:underline;text-underline-offset:4px}.site :focus-visible{outline-offset:-4px}
+.site [aria-current]{border-bottom-color:var(--ink)}
+.site .name{font:600 27px/1 var(--head);gap:11px;padding-left:0;margin-right:auto}.site .name:hover{text-decoration:none}.site .name svg{width:34px;fill:none;stroke-width:6.5;flex:none}
+@media(max-width:700px){.site{padding-inline:8px;gap:0;font-size:16px;justify-content:space-between}.site a,.site button{min-height:54px;padding:0 7px}.site .name{margin:0}.site .name span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-width:375px){.site{font-size:15px}.site a,.site button{padding:0 5px}}
 
 /* the Stories menu: a directory of the whole site. The Stories page lists stories in the same form */
-#menu{position:fixed;inset:var(--top,53px) 0 auto;margin:0 auto;width:min(1240px,100%);max-height:calc(100dvh - var(--top,53px));overflow:auto;overscroll-behavior:contain;border:solid var(--rule);border-width:0 1px 1px;border-radius:0 0 12px 12px;box-shadow:0 24px 50px #0005;background:var(--bg);color:var(--ink);padding:24px 28px 28px;font:15.5px/1.45 "Instrument Sans",system-ui,sans-serif}
-#menu:popover-open{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:28px 40px;align-items:start}
-#menu::backdrop{background:#0004;top:var(--top,53px)}
-#menu .mr p{margin:0 0 10px}#menu .mr p:not(.mh){color:var(--soft)}
-#menu .x{position:absolute;right:8px;top:8px;border:0;background:none;color:var(--soft);font-size:26px;line-height:1;min-width:44px;min-height:44px;cursor:pointer}
-#menu .mh{font:600 21px/1.2 "Newsreader",Georgia,serif;color:var(--ink);margin:0 0 12px}#menu .mr .mh:not(:first-child){margin-top:26px}
-#menu a{text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
-#menu a:hover,.dir a:hover{text-decoration-line:underline;text-decoration-color:var(--accent)}
-#menu :is(a,button):focus-visible,.dir a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
-#menu .all{color:var(--accent);font-weight:600;display:inline-block;padding:8px 0}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 8px;padding:0;list-style:none}
-.chips a{display:flex;align-items:center;min-height:38px;padding:0 12px;border:1.5px solid var(--rule);border-radius:99px;font-weight:600;font-size:14.5px;text-decoration:none}
-.chips a.b{border-color:var(--c)}.chips a.b::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px}
-.dirs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:30px 36px;margin:0;padding:0;list-style:none}
-.dir{display:grid;grid-template-columns:132px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:12px 18px;align-content:start;border-top:4px solid var(--c);padding-top:14px;font:15.5px/1.45 "Instrument Sans",system-ui,sans-serif;position:relative}
+#menu{position:fixed;inset:var(--top,60px) 0 auto;margin:0 auto;width:min(1240px,100%);max-height:calc(100dvh - var(--top,60px));overflow:auto;overscroll-behavior:contain;border:0;border-radius:0 0 6px 6px;box-shadow:0 24px 60px #0007;background:var(--grain),var(--table);color:var(--ink);padding:26px 28px 30px;font:16px/1.45 var(--ui)}
+#menu:popover-open{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:28px 40px;align-items:start}
+#menu::backdrop{background:#0006;top:var(--top,60px)}
+#menu .mr p{margin:0 0 12px}
+#menu .x{position:absolute;right:8px;top:8px;border:0;background:none;color:var(--ink);font-size:30px;line-height:1;min-width:44px;min-height:44px;cursor:pointer}
+#menu .mh{font:600 30px/1.1 var(--head);margin:0 0 14px}#menu .mr .mh:not(:first-child){margin-top:28px}
+#menu .mh a{text-decoration-thickness:2px}
+#menu a:hover,.dir a:hover{text-decoration-line:underline}
+#menu .all{font-weight:600;display:inline-block;padding:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:0;list-style:none}
+.chips a{display:flex;align-items:center;min-height:42px;padding:0 13px;border-radius:5px;background:#fff;box-shadow:var(--lift1);font-weight:600;text-decoration:none}
+.chips a.b{font:600 22px/1 var(--head);background:var(--fam);color:var(--on)}
+/* a story in the list: a white sheet with its picture, hung from the family's color */
+.dirs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:28px;margin:0;padding:0;list-style:none}
+.dir{display:grid;grid-template-columns:132px minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:12px 20px;align-content:start;background:var(--sheet);border-top:10px solid var(--fam);border-radius:4px;box-shadow:var(--lift2);padding:20px 20px 22px;font:16px/1.45 var(--ui);position:relative}
 .dir>div{grid-column:2}
 .dir:not(:has(>img)){grid-template-columns:minmax(0,1fr)}.dir:not(:has(>img))>div{grid-column:1}
-.dir>img{grid-row:1/span 3;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:6px}
+.dir>img{grid-row:1/span 3;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border:6px solid #fff;box-shadow:0 0 0 1px #1028351c,var(--lift1);rotate:-1.4deg}
 .dir p{margin:0 0 8px}.dir .r{color:var(--soft)}.dir .r span{white-space:nowrap}.dir .sum{margin:0}
-.dir .t{font:600 25px/1.15 "Newsreader",Georgia,serif;margin-bottom:3px}.dir .t a{text-decoration:none}
-.dir .h{font-weight:600;font-size:14px;color:var(--soft);margin:0 0 4px}
+.dir .t{font:600 40px/1 var(--head);margin-bottom:5px}.dir .t a{text-decoration:none}
+.dir .h{font-weight:600;margin:0 0 6px}
 .dir ul{list-style:none;margin:0;padding:0}
-/* a spotlight is a button of its own, so a reader can go straight to it */
-.spots ul{display:grid;gap:8px}
-.spots a{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px;border:1.5px solid var(--c);border-radius:9px;background:color-mix(in srgb,var(--c) 9%,transparent);text-decoration:none}
-.spots a::after{content:"→";margin-left:auto;color:var(--soft)}
-.spots a:hover{background:color-mix(in srgb,var(--c) 20%,transparent)}
-.spots img{width:40px;height:48px;object-fit:cover;border-radius:5px;flex:none}
-.spots b{font:600 19px/1.2 "Newsreader",Georgia,serif}.spots small{display:block;font-size:14px;line-height:1.35;color:var(--soft)}
+/* a spotlight or a 3D story is a button of its own, so a reader can go straight to it */
+.spots ul,main .dir .spots ul{display:grid;gap:12px;padding:0}
+.spots a,main .spots a{display:flex;align-items:center;gap:13px;min-height:62px;padding:8px 14px 8px 9px;border-radius:6px;background:var(--fam);color:var(--on);box-shadow:0 4px 0 var(--edge),0 8px 12px #10283533;text-decoration:none}
+.spots a::after{content:"→";margin-left:auto;font-size:20px}
+.spots a:hover{translate:0 2px;box-shadow:0 2px 0 var(--edge),0 5px 8px #10283533}#menu .spots a:hover,.spots a:hover{text-decoration:none}.spots a:hover b{text-decoration:underline;text-underline-offset:3px}
+.spots img{width:46px;height:54px;object-fit:cover;border:3px solid #fff;flex:none}
+.spots b{font:600 24px/1.1 var(--head)}.spots small{display:block;font-size:14.5px;line-height:1.35}
 .dir summary{cursor:pointer;padding:8px 0;margin:0}
 .secl{columns:2 210px;column-gap:24px}.secl li{break-inside:avoid}
-.secl a{display:block;padding:6px 0;line-height:1.3;text-decoration:none}.secl small{display:block;color:var(--soft);font-size:13px}
-.yah{display:inline-block;font:600 12.5px/20px "Instrument Sans",sans-serif;color:light-dark(#fff,#1f2b35);background:var(--accent);border-radius:99px;padding:0 9px;vertical-align:3px}
+.secl a{display:block;padding:6px 0;line-height:1.3;text-decoration:none}.secl small{display:block;color:var(--soft);font-size:14px}
+.yah{display:inline-block;font:600 14px/22px var(--ui);color:#fff;background:var(--ink);border-radius:4px;padding:0 8px;vertical-align:5px}.spots .yah{vertical-align:2px;margin-left:4px}
 @media(max-width:900px){#menu:popover-open{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:480px){#menu{padding:20px 16px 28px;border-inline:0}.dir{grid-template-columns:84px minmax(0,1fr);gap:14px}}
+@media(max-width:480px){#menu{padding:20px 14px 28px}.dir{grid-template-columns:92px minmax(0,1fr);gap:14px;padding:16px 14px 18px}}
 /* in the menu on a phone, a story is its picture, title, route and years, then its spotlights. Tapping anywhere on the story opens it.
    The Stories page keeps the description and sections */
-@media(max-width:700px){#menu :is(.sum,.secs-in){display:none}#menu .dirs{gap:24px}#menu .dir{grid-template-rows:auto auto}#menu .dir>img{grid-row:1}
- #menu .dir .t a::after{content:"";position:absolute;inset:0}#menu .spots{grid-column:1/-1;position:relative}}
+@media(max-width:700px){#menu :is(.sum,.secs-in){display:none}#menu .dirs{gap:20px}#menu .dir{grid-template-rows:auto auto}#menu .dir>img{grid-row:1}
+ #menu .dir .t a::after{content:"";position:absolute;inset:0}.spots{grid-column:1/-1!important;position:relative}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
