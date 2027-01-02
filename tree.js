@@ -2,7 +2,7 @@
    what may be shown) and site.json (families, stories, portraits, notes, other names, surnames). New families and stories are added in
    site/register.json, not here. tree-kin.js works out who is who to whom, and where each card goes.
    Color only ever means family. Nobody ever disappears: someone who isn't on the page is counted in a + button on the way to them. */
-Promise.all(['people.json','site.json'].map(f=>fetch(f).then(r=>r.json()))).then(([{p:P,f:F},SITE])=>{
+Promise.all(['people.json','site.json'].map(f=>fetch(f).then(r=>r.json()))).then(([{p:P,f:F,links},SITE])=>{
 const LN=SITE.lines,K=Kin(P,F,LN),$=s=>document.querySelector(s),panel=$('#panel'),chooser=$('#chooser'),welcome=$('#welcome')
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const COL=LN.map(l=>l.c),side=i=>K.SIDE[i]
@@ -62,6 +62,7 @@ const ro=new ResizeObserver(()=>{const st=$('#stage');const w=st.clientWidth;if(
 // with no viewer chosen, a row is named by when its people were born
 const born=r=>{const y=Object.keys(spot).filter(i=>spot[i].r===r).map(i=>K.year(P[i].b)).filter(Boolean).sort((a,b)=>a-b);return y.length?'Born around '+Math.round(y[y.length>>1]/10)*10:''}
 const GEN=g=>!known?born(g):g===0?'Your generation':g===-1?'Parents':g===-2?'Grandparents':g===1?'Children':g===2?'Grandchildren':g<0?(g===-3?'Great-grandparents':(-g-2)+'× great-grandparents'):(g===3?'Great-grandchildren':(g-2)+'× great-grandchildren')
+const sign=g=>({'Probable':'?','Family testimony':'F','Not independently assessed':'N'}[g]||'')
 function draw(fresh,anchor){
  const st=$('#stage'),w=st.clientWidth;size=w;const narrow=w<700;W=narrow?94:132;tT=narrow?54:64
  const before=anchor&&spot[anchor]?{x:cam.x+spot[anchor].x*cam.k,y:cam.y+spot[anchor].y*ky()}:null
@@ -69,8 +70,8 @@ function draw(fresh,anchor){
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));say();$('#fold').hidden=!extra.length
  const box=$('#cards');box.style.setProperty('--w',W+'px')
  const old=cards;cards={}
- for(const i in at){let c=old[i];const n=M.hidden[i],open=extra.some(x=>V.back[x]===i),x=V.info[i],r=!known?'':x.parts>3?'related by marriage':x.rel
-  const html='<button data-who="'+i+'" aria-label="'+esc(P[i].n+(known?', '+x.rel:'')+', '+life(i))+'">'+tile(i)+'<span class="lab"><b>'+esc(short(i))+'</b><b class="fn">'+esc(first(i))+'</b><small>'+esc(life(i))+'</small>'+(r?'<small>'+esc(r)+'</small>':'')+(tells(i)?'<small class="st">Story</small>':'')+'</span></button>'+(n||open?'<button class="more" data-more="'+i+'" aria-label="'+(n?'Show '+n+' relatives behind ':'Fold the relatives behind ')+esc(short(i))+'"><span>'+(n?'+'+n:'−')+'</span></button>':'')
+ for(const i in at){let c=old[i];const n=M.hidden[i],open=extra.some(x=>V.back[x]===i),x=V.info[i],r=!known?'':(x.parts>3?'related by marriage':x.rel)+(route(x.path).some(uncertain)?' ?':'')
+  const html='<button data-who="'+i+'" aria-label="'+esc(P[i].n+(known?', '+x.rel+(route(x.path).some(uncertain)?', uncertain path':''):'')+', '+life(i))+'">'+tile(i)+'<span class="lab"><b>'+esc(short(i))+'</b><b class="fn">'+esc(first(i))+'</b><small>'+esc(life(i))+'</small>'+(r?'<small>'+esc(r)+'</small>':'')+(tells(i)?'<small class="st">Story</small>':'')+'</span></button>'+(n||open?'<button class="more" data-more="'+i+'" aria-label="'+(n?'Show '+n+' relatives behind ':'Fold the relatives behind ')+esc(short(i))+'"><span>'+(n?'+'+n:'−')+'</span></button>':'')
   if(!c){c=document.createElement('div');c.style.opacity=0}
   c.className='card'+(i===me&&known?' you':'');c.style.setProperty('--t',tT+'px');if(c.dataset.h!==html){c.innerHTML=html;c.dataset.h=html;c.querySelector('.tile').style.setProperty('--t',tT+'px')}
   cards[i]=c;if(!c.parentNode)box.append(c)}
@@ -90,11 +91,29 @@ function draw(fresh,anchor){
  // each strand is one grandparent's color, and strands that travel together stay side by side
  let out='';lines=[];const line=(d,t,own,far,w=SW)=>{const s=t===null?own.map(side).find(s=>s<8):t;lines.push({own,t:s,plain:t===null});out+='<path'+(far?' class="gapfill"':'')+' data-l="'+(lines.length-1)+'" d="'+d+'" stroke="'+(COL[s]||'#8a8f92')+'" stroke-width="'+(t===null?2:w)+'"/>'}
  for(const x of fams){const top=rows[x.r]+tT/2,ly=rows[x.r+'b']+18+(x.lane%12||0)*LH*.8+LH/2
-  if(!x.ks.length){if(x.side){const [a,b]=x.ps.map(i=>spot[i].x).sort((p,q)=>p-q);line('M'+(a+tT*.4)+' '+top+'H'+(b-tT*.4),null,x.ps)}continue}
-  const done=new Set
+  if(!x.ks.length)continue
   for(const k of x.ks){const kt=V.info[k].tags,sk=spot[k],n=kt.length||1,sw=thick(n),off=t=>(kt.indexOf(t)-(n-1)/2)*sw
-   for(const p of x.ps){const pt=V.info[p].tags.filter(t=>kt.includes(t));if(!pt.length){if(x.side&&!done.has(p)){done.add(p);const s=Math.sign(spot[p].x-x.mid);line('M'+(spot[p].x-s*tT*.4)+' '+top+'H'+(x.mid+s*n*sw/2),null,[p])}else if(x.ps.every(q=>!V.info[q].tags.some(t=>kt.includes(t))))pt.push(null);if(!pt.length)continue}
-    for(const t of pt){const o=t===null?0:off(t),s=Math.sign(spot[p].x-x.mid),pts=x.side?[[spot[p].x-s*tT*.4,top],[x.mid,top],[x.mid,ly],[sk.x,ly],[sk.x,sk.y]]:[[spot[p].x,spot[p].b+4],[spot[p].x,ly],[sk.x,ly],[sk.x,sk.y]];line(path(pts,o),t,[p,k],0,sw);if(!x.side)line('M'+(spot[p].x+o)+' '+(spot[p].y+tT)+'V'+(spot[p].b+6),t,[p,k],1,sw)}}}}
+   for(const p of x.ps){const pt=V.info[p].tags.filter(t=>kt.includes(t));if(!pt.length){if(x.ps.every(q=>!V.info[q].tags.some(t=>kt.includes(t))))pt.push(null);if(!pt.length)continue}
+    for(const t of pt){const o=t===null?0:off(t),s=Math.sign(spot[p].x-x.mid),pts=x.side?[[x.mid,top],[x.mid,ly],[sk.x,ly],[sk.x,sk.y-24]]:[[spot[p].x,spot[p].b+4],[spot[p].x,ly],[sk.x,ly],[sk.x,sk.y-24]];line(path(pts,o),t,[p,k],0,sw);if(!x.side)line('M'+(spot[p].x+o)+' '+(spot[p].y+tT)+'V'+(spot[p].b+6),t,[p,k],1,sw)}}}}
+ // Split the shared route at the child. Each stem has its own grade and target.
+ const stem=(key,d,own,t,x,y)=>{
+  const g=links[key].grade, dash=g==='Provisional'?'6 4':g==='Possible'?'1 5':'none'
+  const symbol=sign(g)
+  lines.push({own,t,plain:true})
+  out+='<path data-l="'+(lines.length-1)+'" data-key="'+key+'" d="'+d+'" stroke="'+(COL[t]||'#555')+'" stroke-width="3" stroke-dasharray="'+dash+'" stroke-linecap="round"/>'
+  if(symbol)out+='<text data-l="'+(lines.length-1)+'" x="'+x+'" y="'+y+'">'+symbol+'</text>'
+ }
+ for(const {f,ps,ks,side:beside} of fams){
+  const sorted=[...ps].sort((a,b)=>spot[a].x-spot[b].x)
+  if(beside){
+   const [a,b]=sorted,y=spot[a].y+tT/2,left=spot[a].x+tT*.48,right=spot[b].x-tT*.48
+   stem(f+':couple','M'+left+' '+y+'H'+right,ps,side(a),(left+right)/2,y-4)
+  }
+  for(const k of ks)sorted.forEach((p,n)=>{
+   const {x,y}=spot[k],dx=sorted.length===1?0:n?10:-10
+   stem(f+':'+k+':'+p,'M'+x+' '+(y-24)+'l'+dx+' 5v18',[p,k],side(p),x+dx+(dx<0?-8:8),y-6)
+  })
+ }
  $('#lines').innerHTML=out
  if(fresh){frame()}else if(before){cam.x=before.x-spot[anchor].x*cam.k;cam.y=before.y-spot[anchor].y*ky()}
  if(who&&spot[who]&&!fresh)reveal(who);paint();mark()}
@@ -121,7 +140,7 @@ function lit(){const o=over||(only!==null?{t:only}:named?{n:named}:who?{i:who}:n
  if('t' in o)return {on:i=>V.info[i].tags.includes(o.t)||side(i)===o.t,ok:l=>l.t===o.t}
  const s=K.thread(o.i),t=V.info[o.i].tags,m=new Set(K.mates(o.i));return {on:i=>s.has(i)||m.has(i),ok:l=>l.own.every(i=>s.has(i))&&(l.plain||!t.length||t.includes(l.t))||l.plain&&l.own.includes(o.i)}}
 function mark(){say();const L=lit();for(const i in cards){cards[i].classList.toggle('dim',!!L&&!L.on(i));cards[i].classList.toggle('sel',i===who&&!(known&&i===me))}
- $('#lines').querySelectorAll('path').forEach(p=>{const l=lines[p.dataset.l];p.classList.toggle('dim',!!L&&!(l.own.every(L.on)&&L.ok(l)))})
+ $('#lines').querySelectorAll('[data-l]').forEach(p=>{const l=lines[p.dataset.l];p.classList.toggle('dim',!!L&&!(l.own.every(L.on)&&L.ok(l)))})
  document.querySelectorAll('[data-only]').forEach(b=>{const t=+b.dataset.only;b.setAttribute('aria-pressed',only===t);b.classList.toggle('dim',over&&'t' in over?over.t!==t:only!==null&&!over?only!==t:(over||who)?!V.info[over?over.i:who].tags.includes(t)&&side(over?over.i:who)!==t:false)})
  $('#stage').classList.toggle('some',!!L)}
 let wait=0
@@ -139,7 +158,7 @@ function toIds(ids){const s=ids.map(i=>spot[i]).filter(Boolean);if(!s.length)ret
  cam.k=Math.min(1,(w-lab-10)/(c-a),(h-40)/(d-b));cam.x=lab+(w-lab)/2-(a+c)/2*cam.k;cam.y=h/2-(b+d)/2*ky();paint()}
 // first names stand at reading size when cards are small; neighbors that would touch are nudged apart
 let apartFor='';function apart(){const key=cam.k.toFixed(2)+Object.keys(spot).join();if(key===apartFor)return;apartFor=key;const rows={};for(const i in spot)(rows[spot[i].r]??=[]).push(i)
- for(const r in rows){const l=rows[r].sort((a,b)=>spot[a].x-spot[b].x),off=l.map(()=>0),wd=i=>first(i).length*8/cam.k+6;for(let n=0;n<8;n++)for(let j=1;j<l.length;j++){const o=(wd(l[j-1])+wd(l[j]))/2-(spot[l[j]].x+off[j]-spot[l[j-1]].x-off[j-1]);if(o>0){off[j-1]-=o/2;off[j]+=o/2}}
+ for(const r in rows){const l=rows[r].sort((a,b)=>spot[a].x-spot[b].x),off=l.map(()=>0),wd=i=>Math.min(first(i).length*8/cam.k+6,W-4);for(let n=0;n<8;n++)for(let j=1;j<l.length;j++){const o=(wd(l[j-1])+wd(l[j]))/2-(spot[l[j]].x+off[j]-spot[l[j-1]].x-off[j-1]);if(o>0){off[j-1]-=o/2;off[j]+=o/2}}
   l.forEach((i,j)=>{const f=cards[i].querySelector('.fn');if(f)f.style.transform='translateX('+Math.max(-40,Math.min(40,off[j]))+'px)'})}}
 let dragged=false
 function hand(st){const pts=new Map;let d0=0
@@ -166,16 +185,46 @@ const MON='January February March April May June July August September October N
 const date=s=>(s||'').trim().replace(/^(\d\d) (\d\d) (\d{4})$/,(x,m,d,y)=>+m<13?+d+' '+MON[m-1]+' '+y:x).replace(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b\.?/gi,m=>MON.find(x=>x.slice(0,3).toLowerCase()===m.slice(0,3).toLowerCase())).replace(/\b0(\d)\b/g,'$1').replace(/\b(\d{1,2}) ([A-Z][a-z]{2,}) (\d{4})\b/g,'$2 $1, $3')
  .replace(/^(abt|about)\.?\s+/i,'about ').replace(/^(bef|before)\.?\s+/i,'before ').replace(/^(aft|after)\.?\s+/i,'after ').replace(/^bet\.? (.*?) and /i,'between $1 and ').replace(/^from (.*?) to /i,'$1 to ')
 const place=s=>(s||'').replace(/, (USA|United States of America|United States)$/,'')
+// Use the exact steps selected by Kin, including marriage steps.
+const stepFamily={},adjacent={},pair=(a,b)=>[a,b].sort().join(':')
+for(const [key,link] of Object.entries(links)){
+ const [f,c,p]=key.split(':'),[a,b]=p?[c,p]:[F[f].h,F[f].w]
+ link.key=key;link.a=a;link.b=b
+ if(link.role){
+  for(const i of [a,b])(stepFamily[i]??=[]).push(link)
+ }else (adjacent[pair(a,b)]??=[]).push(link)
+}
+const route=path=>path.slice(1).flatMap((q,n)=>adjacent[pair(path[n].i,q.i)]||[])
+const uncertain=l=>['Probable','Provisional','Possible'].includes(l.grade)
+const sample=g=>'<span aria-hidden="true" class="sample '+g.split(' ')[0]+'"></span>'
+function linkDetails(l,label){
+ return '<details class="proof" data-key="'+l.key+'"><summary>'+esc(label)+' '+sample(l.grade)+esc(l.grade)+'</summary><p>'+esc(SITE.grades[l.grade])+(l.text?' '+esc(l.text):'')+'</p></details>'
+}
+function pathEvidence(path){
+ const steps=route(path),unsettled=steps.some(uncertain)
+ if(!steps.length||steps.every(l=>l.grade==='Proven'))return ''
+ return '<div class="route-proof"><b>'+(unsettled?'This path includes an uncertain link.':'How we know this path')+'</b>'+
+ steps.filter(l=>l.grade!=='Proven').map(l=>linkDetails(l,short(l.a)+' and '+short(l.b))).join('')+'</div>'
+}
+function keyDialog(){
+ chooser.setAttribute('aria-label','Line key')
+ chooser.innerHTML='<h2>Line key</h2><p>Colors show families. Read each parent’s line just above the child, and the couple’s line between partners. Shared stretches show the route. Choose a person to check each link.</p>'+
+ Object.entries(SITE.grades).map(([g,d])=>'<p>'+sample(g)+'<b>'+esc(g)+'</b> '+esc(d)+'</p>').join('')+
+ '<div class="x"><button class="link" data-close>Close</button></div>'
+ chooser.showModal()
+}
 function person(){
  if(!who){panel.hidden=true;document.body.classList.remove('open');return}
- const i=who,p=P[i],x=V.info[i],sec=(t,l)=>l.length?'<h3>'+t+'</h3>'+l.map(j=>row(j)).join(''):'',sibs=K.sib(i).sort(K.byBirth),mates=[...new Set(K.mates(i))],c=x.tags[0]??side(i)
+ const i=who,p=P[i],x=V.info[i],sec=(t,l)=>l.length?'<h3>'+t+'</h3>'+l.map(j=>row(j)+(adjacent[pair(i,j)]||[]).map(l=>linkDetails(l,short(j))).join('')).join(''):'',sibs=K.sib(i).sort(K.byBirth),mates=[...new Set(K.mates(i))],c=x.tags[0]??side(i)
  const ev=[['Born',date(p.b),place(p.bp)],...p.f.filter(f=>F[f].m).map(f=>{const j=F[f].h===i?F[f].w:F[f].h;return ['Married'+(P[j]?' '+short(j):''),date(F[f].m),'']}),['Died',date(p.d),place(p.dp)]].filter(e=>e[1]||e[2])
  panel.innerHTML='<div class="shut"><button class="link" data-shut>Close</button></div><div class="top">'+tile(i)+'<div><h2>'+esc(p.n)+'</h2>'+(SITE.also[i]?'<p class="also">Also listed as '+esc(SITE.also[i])+'</p>':'')+'<p>'+esc(life(i))+'</p><p><b>'+esc(!known?(x.tags.length?x.tags.map(t=>LN[t].n).join(', '):LN[side(i)]?'Married into the '+LN[side(i)].n+' family':''):i===me?'This is you':cap(x.rel))+'</b></p></div></div>'
  +(known&&i!==me&&x.path.length?'<div class="way" aria-label="How you are related">'+x.path.map(q=>'<button data-who="'+q.i+'">'+tile(q.i)+esc(first(q.i))+'</button>').join('')+'</div><p class="s">'+esc(x.steps+(x.formal?' In a genealogy book: '+x.formal+'.':''))+'</p>':'')
+ +(known&&i!==me?pathEvidence(x.path):'')
  +about_(i).map(s=>'<a class="chap'+(s.kind==='spotlight'&&s.person!==i?' other':'')+'" href="'+esc(s.href)+'#'+esc(s.a)+'">'+esc(invite(s,i))+'</a>').join('')
  +'<div class="row"><button class="btn fill" data-intree="'+i+'">Show in tree</button>'+(M.hidden[i]?'<button class="btn" data-open="'+i+'">Open '+M.hidden[i]+' more</button>':'')+(i!==me||!known?'<button class="btn" data-as="'+i+'">See it as '+esc(unknown(i)?'them':first(i))+'</button>':'')+'</div>'
  +'<h3>Life</h3>'+(ev.map(e=>'<div class="ev"><span>'+esc(e[1]||'No date')+'</span><span>'+esc(e[0])+(e[2]?'<br>'+esc(e[2]):'')+'</span></div>').join('')||'<p>'+(p.l===2?'Dates are not shown.':'We don’t know '+({M:'his',F:'her'}[p.s]||'their')+' dates.')+'</p>')
  +(SITE.notes[i]?'<p class="note">'+esc(SITE.notes[i])+'</p>':'')
+ +(stepFamily[i]?'<h3>Stepfamily</h3>'+stepFamily[i].map(l=>linkDetails(l,short(l.b)+(l.role==='step-parent'?' is a stepparent of ':' is a parent of ')+short(l.a))).join(''):'')
  +sec('Parents',K.parents(i))+sec(mates.length>1?'Partners':'Partner',mates)+sec('Children',[...new Set(K.kids(i))].sort(K.byBirth))+sec('Brothers and sisters',sibs)
  +(p.l===2?'':'<p class="more-about"><a href="how.html#memories">Do you know more about '+esc(unknown(i)?'this person':first(i))+'?</a></p>')
  panel.style.setProperty('--fam',COL[c]||'var(--ink)');panel.style.setProperty('--on',LN[c]?.on==='dark'?'var(--ink)':'#fff')
@@ -186,15 +235,21 @@ const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/gi,'
 const WORDS=Object.fromEntries(Object.keys(P).map(i=>[i,norm([P[i].n,SITE.also[i],P[i].bp,P[i].dp].filter(Boolean).join(' '))]))
 const hits=q=>{const w=norm(q).split(/\s+/).filter(Boolean);return Object.keys(P).filter(i=>w.every(x=>WORDS[i].includes(x)))}
 // ---- dialogs: find someone, say who you are, read a story
-function choose(as){const quick=as?[...new Set([...(known?[me]:[]),SITE.start,...K.mates(SITE.start),...K.parents(SITE.start),...K.mates(SITE.start).flatMap(K.parents),...K.mates(SITE.start).flatMap(K.sib)])]:LN.map(l=>l.anchor)
+function choose(as){chooser.setAttribute('aria-label',as?'Who are you?':'Find someone');const quick=as?[...new Set([...(known?[me]:[]),SITE.start,...K.mates(SITE.start),...K.parents(SITE.start),...K.mates(SITE.start).flatMap(K.parents),...K.mates(SITE.start).flatMap(K.sib)])]:LN.map(l=>l.anchor)
  chooser.innerHTML='<h2>'+(as?'Who are you?':'Find someone')+'</h2><p class="mute" style="margin-top:6px">'+(as?'Choose yourself, and every card says how that person is related to you. Or choose anyone else to see the family from where they stand.':'Search '+Object.keys(P).length+' people by first name, surname or town. Stories come up too.')+'</p><div class="tools"><input class="field" id="pick" type="text" enterkeyhint="search" autocomplete="off" aria-label="Search for a person" placeholder="Name or place"></div><div id="picks"></div><div class="x">'+(as&&known?'<button class="link" data-nobody>Nobody in particular</button>':'')+'<button class="link" data-close>Close</button></div>'
  const tales=q=>as||!q?'':SITE.pages.filter(s=>norm(s.title+' '+s.about).includes(norm(q))).map(s=>'<a class="p" href="'+esc(s.href)+'"><span><b>'+esc(s.title)+'</b><small>'+(s.kind==='spotlight'?'Spotlight':'Story')+' · '+esc(s.about)+'</small></span></a>').join('')
  const show=(l,q)=>$('#picks').innerHTML=tales(q)+l.slice(0,40).map(i=>as?row(i).replace('data-who','data-as'):row(i).replace('data-who','data-intree')).join('')||tales(q)||'<p>Nobody matches that. Try one word.</p>';show(quick);$('#pick').oninput=e=>{const q=e.target.value.trim();show(q?hits(q).sort((a,b)=>close(a)-close(b)):quick,q)};if(!chooser.open)chooser.showModal()}
 
 // ---- clicks
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===chooser)return chooser.close();if(!b){if(e.target.closest('#stage')&&!dragged&&(only!==null||who||named||!welcome.hidden)){const l=e.target.closest('#lines path');if(l&&lines[l.dataset.l].t!==undefined){only=lines[l.dataset.l].t;named=null;go({who:null})}else{only=named=null;go({who:null})}}dragged=false;return}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(e.target===chooser)return chooser.close();if(!b){const target=e.target.closest('#lines [data-key]')
+ if(target&&!dragged){const link=links[target.dataset.key];go({who:link.a})
+ const item=panel.querySelector('details[data-key="'+link.key+'"]')
+ if(item){item.open=true;item.querySelector('summary').focus();item.scrollIntoView({block:'nearest'})}
+ return}
+ if(e.target.closest('#stage')&&!dragged&&(only!==null||who||named||!welcome.hidden)){const l=e.target.closest('#lines path');if(l&&lines[l.dataset.l].t!==undefined){only=lines[l.dataset.l].t;named=null;go({who:null})}else{only=named=null;go({who:null})}}dragged=false;return}
  if(b.closest('#stage')&&dragged){dragged=false;return}const d=b.dataset
- if(b.id==='who')choose(true)
+ if(b.id==='evidence')keyDialog()
+ else if(b.id==='who')choose(true)
  else if(b.id==='find')choose(false)
  else if('hide' in d)go()
  else if('nobody' in d){known=false;mode='closest';me=SITE.start;shown='';extra=[];keep('viewer',null);chooser.close();go({})}

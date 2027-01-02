@@ -67,3 +67,25 @@ dialog{border:0;border-radius:6px;padding:24px;width:min(560px,calc(100vw - 24px
  #panel{top:auto;left:0;width:auto;height:57%;padding:4px 16px 30px;box-shadow:0 -4px 16px #10283577}#panel .top .tile{--t:76px}
 }
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
+
+/* Relationship assessments stay separate from family colors. */
+#lines text{font:600 13px var(--ui);fill:var(--ink);stroke:white;stroke-width:3;paint-order:stroke;text-anchor:middle;pointer-events:none}
+#lines path[data-key]{pointer-events:bounding-box}
+#lines path[data-key]:hover{stroke-width:5}
+.far #lines text{display:none}
+.sample{display:inline-block;width:24px;margin:0 8px;vertical-align:middle;border-top:3px solid currentColor;position:relative}
+.sample.Provisional{border-top-style:dashed}
+.sample.Possible{border-top-style:dotted}
+.sample::after{position:absolute;top:-11px;left:7px;background:white;padding:0 2px;font-weight:600;color:var(--ink)}
+.sample.Probable::after{content:"?"}
+.sample.Family::after{content:"F"}
+.sample.Not::after{content:"N"}
+.proof{font-size:16px;line-height:1.35}
+.proof summary{cursor:pointer;padding:10px 4px;font-weight:600}
+.proof summary:focus-visible{outline:2px solid currentColor}
+.proof p{margin:0 0 10px 20px}
+.route-proof{border-left:3px solid var(--ink);padding:6px 12px;margin:16px 0}
+#chooser[aria-label="Line key"] p{margin-top:12px}
+
+.mid .lab .fn{max-width:95%;overflow:hidden;text-overflow:ellipsis}
+.proof summary{min-height:44px}
